@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f6f78">
+<meta name="description" content="Bipou — consulta rápida de produtos sem código de barras utilizável no caixa.">
+<title>Bipou</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--ink:#1d2733;--mute:#5d6b7a;--line:#d8dee4;--acc:#1f6f78;--acc-ink:#fff;--bad:#b3402f;--warn:#8a5a00;--warn-bg:#fff3d6}
+@media (prefers-color-scheme:dark){:root{--bg:#161b21;--card:#1f262e;--ink:#e6ebf0;--mute:#9aa8b6;--line:#333d48;--acc:#4fb3bf;--acc-ink:#0b1519;--bad:#e07a68;--warn:#ffd27a;--warn-bg:#3a2f14}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-size:1.3rem;margin:0 auto 0 0;letter-spacing:.01em}
+h1 small{display:block;font-size:.78rem;font-weight:500;color:var(--mute)}
+main{max-width:860px;margin:0 auto;padding:16px 20px 60px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+button.danger{color:var(--bad)}
+button[hidden]{display:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=search],input[type=text],select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar input[type=search]{flex:1;min-width:200px;font-size:1.1rem}
+.bar select{width:auto}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:8px 12px;color:var(--mute)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--acc);color:var(--ink);font-weight:600}
+.tabs small{color:var(--mute);margin-left:4px}
+.item{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
+.item .abrir{flex:1;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;min-height:64px}
+.item .abrir b{font-size:1.05rem}
+.item .fav{font-size:1.2rem;min-width:52px}
+.tag{font-size:.8rem;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:0 8px;white-space:nowrap}
+.tag.tipo{color:var(--acc);border-color:var(--acc);font-weight:700}
+.tag.revisar,.tag.conflito{color:var(--warn);background:var(--warn-bg);border-color:var(--warn);font-weight:700}
+.linha2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.meta{font-size:.85rem;color:var(--mute)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.diff{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}
+.diff th,.diff td{border:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}
+.diff th{background:var(--bg)}
+.diff .mudou{background:var(--warn-bg)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(680px,94vw);padding:18px;max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.check{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px;margin-top:14px;cursor:pointer}
+.check input{width:22px;height:22px;flex:0 0 auto;margin-top:2px}
+.check small{display:block;font-weight:400;color:var(--mute)}
+textarea{min-height:70px;resize:vertical}
+#status{font-size:.9rem;color:var(--mute);margin-top:18px}
+#rodape{font-size:.85rem;color:var(--mute);border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.erro{color:var(--bad);font-weight:600;margin-top:10px}
+.campoMerge{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px}
+.campoMerge legend{font-weight:700;padding:0 4px}
+.campoMerge label{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:8px 0}
+.campoMerge input{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+/* Tela do código: sempre branca, para o scanner */
+#telaCodigo{position:fixed;inset:0;background:#fff;color:#111;display:none;flex-direction:column;align-items:center;padding:18px;overflow:auto;z-index:10}
+#telaCodigo.aberta{display:flex}
+#telaCodigo h2{margin:6px 0 0;text-align:center;font-size:1.5rem}
+#telaCodigo .variante{text-align:center;font-size:1.15rem;color:#444}
+#avisoRevisar{display:none;background:var(--warn-bg);color:var(--warn);border:2px solid var(--warn);border-radius:8px;padding:8px 14px;font-weight:800;text-align:center;margin-top:10px}
+#nomeSistema{display:none;text-align:center;font-size:1.25rem;font-weight:800;letter-spacing:.03em;border:2px solid #111;border-radius:8px;padding:8px 16px;margin-top:12px}
+#nomeSistema small{display:block;font-size:.8rem;font-weight:600;color:#444;letter-spacing:.08em}
+#instrucao{text-align:center;font-size:1.15rem;margin:14px 0 4px}
+#digitos{font-size:clamp(3rem,16vw,6rem);font-weight:800;letter-spacing:.12em;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}
+#codigoSvg{width:min(96vw,720px);height:auto;margin:8px 0}
+#conferencia{text-align:center;color:#444}
+#voltar{margin-top:auto;font-size:1.15rem;padding:14px 28px;background:#111;color:#fff;border-color:#111}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bipou <small>produto sem código? procura, toca, bipou.</small></h1>
+  <button id="novo" class="primary">Novo produto</button>
+  <button id="atualizar">Atualizar lista</button>
+  <button id="exportar">Exportar alterações</button>
+  <button id="instalar" hidden>Instalar app</button>
+</header>
+<main>
+  <div class="bar">
+    <input type="search" id="busca" placeholder="Pesquisar: chinelo 41, bacon, uva…" aria-label="Pesquisar" autocomplete="off">
+    <div class="seg" role="group" aria-label="Visão">
+      <button id="vAtivo" aria-pressed="true">Ativos</button>
+      <button id="vRevisar" aria-pressed="false">À revisar</button>
+      <button id="vConflitos" aria-pressed="false">Conflitos</button>
+      <button id="vLixo" aria-pressed="false">Lixeira</button>
+    </div>
+    <select id="ordenacao" aria-label="Ordenação da lista">
+      <option value="uso">Recentes primeiro</option>
+      <option value="az">Ordem alfabética (A–Z)</option>
+    </select>
+  </div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="lista"></div>
+  <div id="status" role="status"></div>
+  <footer id="rodape"></footer>
+</main>
+
+<div id="telaCodigo" role="dialog" aria-modal="true" aria-labelledby="codigoNome">
+  <h2 id="codigoNome"></h2>
+  <div class="variante" id="codigoVariante"></div>
+  <div id="avisoRevisar">CADASTRO À REVISAR — confira nome e variante</div>
+  <div id="nomeSistema"></div>
+  <div id="instrucao"></div>
+  <div id="digitos"></div>
+  <svg id="codigoSvg" role="img" aria-label="Código de barras"></svg>
+  <div id="conferencia"></div>
+  <button id="voltar">← Voltar à busca</button>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dlgTitulo" style="margin:0 0 4px;font-size:1.1rem"></h2>
+  <p class="meta" id="dlgAviso" style="margin:0"></p>
+  <label for="fNome">Nome curto</label>
+  <input type="text" id="fNome" placeholder="Ex.: Chinelo">
+  <label for="fVariante">Variante que diferencia (tamanho, cor, peso…)</label>
+  <input type="text" id="fVariante" placeholder="Ex.: 41 azul">
+  <label for="fNomeSistema">Nome no sistema/etiqueta (para conferir)</label>
+  <input type="text" id="fNomeSistema" placeholder="Ex.: BACON DEF PED PERDIGÃO">
+  <label for="fCat">Categoria</label>
+  <select id="fCat"></select>
+  <label for="fTipo">Tipo de lançamento</label>
+  <select id="fTipo">
+    <option value="ean">ESCANEAR — mostrar o GTIN em código de barras</option>
+    <option value="peso">PESO + CÓDIGO — produto pesável, código interno</option>
+  </select>
+  <label for="fCodigo" id="fCodigoRotulo">GTIN (8, 12 ou 13 dígitos)</label>
+  <input type="text" id="fCodigo" inputmode="numeric" autocomplete="off">
+  <label for="fApelidos">Apelidos de busca (separados por espaço)</label>
+  <input type="text" id="fApelidos" placeholder="Ex.: sandalia chinela">
+  <label for="fObs">Observação</label>
+  <textarea id="fObs"></textarea>
+  <label class="check" for="fRevisar">
+    <input type="checkbox" id="fRevisar">
+    <span>À revisar<small>Cadastro rápido ainda não conferido. Desmarque depois de revisar nome, nome do sistema e variante com calma.</small></span>
+  </label>
+  <div class="erro" id="fErro"></div>
+  <div class="acts" style="justify-content:flex-end">
+    <button id="fCancelar">Cancelar</button>
+    <button id="fSalvar" class="primary">Salvar produto</button>
+  </div>
+</dialog>
+
+<dialog id="dlgMerge">
+  <h2 style="margin:0 0 4px;font-size:1.1rem">Merge campo a campo</h2>
+  <p class="meta" id="mergeResumo" style="margin:0"></p>
+  <div id="mergeCampos"></div>
+  <div class="acts" style="justify-content:flex-end">
+    <button id="mergeCancelar">Cancelar</button>
+    <button id="mergeSalvar" class="primary">Salvar resultado</button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+// [nucleo-inicio]
+// Núcleo puro (sem DOM): o mesmo trecho é exercitado nos testes em Node.
+const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const soDigitos = s => String(s == null ? '' : s).replace(/\D/g, '');
+const CAMPOS_ITEM = ['nome', 'nomeSistema', 'variante', 'categoria', 'tipo', 'codigo', 'apelidos', 'obs'];
+
+function codigoNormalizado(item) {
+  const d = soDigitos(item && item.codigo);
+  if (item && item.tipo === 'peso') return d.replace(/^0+/, '') || (d ? '0' : '');
+  return d;
+}
+function codigoDigitar(item) { return codigoNormalizado(item); }
+// PK lógica: tipo + código. nomeSistema fica fora de propósito — mesmo código
+// pesável com nome do sistema diferente é conflito, não dois produtos.
+function pk(item) { return String(item && item.tipo || '') + ':' + codigoNormalizado(item); }
+
+function digitoVerificadorEAN(digitosSemVerificador) {
+  let soma = 0;
+  const invertido = String(digitosSemVerificador).split('').reverse();
+  invertido.forEach((d, i) => { soma += Number(d) * (i % 2 === 0 ? 3 : 1); });
+  return String((10 - (soma % 10)) % 10);
+}
+function eanValido(codigo) {
+  const d = soDigitos(codigo);
+  if (![8, 12, 13].includes(d.length)) return false;
+  return digitoVerificadorEAN(d.slice(0, -1)) === d.slice(-1);
+}
+
+function validarItemCentral(item) {
+  const erros = [];
+  if (!item || typeof item !== 'object') return ['item não é um objeto'];
+  if (!String(item.nome || '').trim()) erros.push('sem nome');
+  if (item.revisar === true) erros.push('marcado À revisar não entra na central');
+  if (item.tipo !== 'ean' && item.tipo !== 'peso') erros.push('tipo precisa ser ean ou peso');
+  const cod = codigoNormalizado(item);
+  if (!cod) erros.push('sem código');
+  if (item.tipo === 'ean' && cod && !eanValido(cod)) erros.push('GTIN com dígito verificador inválido');
+  if (item.tipo === 'peso' && !String(item.nomeSistema || '').trim())
+    erros.push('pesável sem nomeSistema');
+  return erros;
+}
+function validarCentral(dados) {
+  if (!dados || typeof dados !== 'object' || !Array.isArray(dados.itens))
+    return { ok: false, erro: 'formato inesperado (sem lista de itens)' };
+  const vistos = new Set();
+  for (const item of dados.itens) {
+    const erros = validarItemCentral(item);
+    if (erros.length) return { ok: false, erro: 'item central inválido (' + (item.nome || '?') + '): ' + erros.join('; ') };
+    const k = pk(item);
+    if (vistos.has(k)) return { ok: false, erro: 'PK repetida na central: ' + k };
+    vistos.add(k);
+  }
+  return {
+    ok: true,
+    central: {
+      versao: Number(dados.versao) || 0,
+      atualizadoEm: dados.atualizadoEm || null,
+      categorias: Array.isArray(dados.categorias) ? dados.categorias.filter(c => typeof c === 'string' && c.trim()) : [],
+      itens: dados.itens.map(item => Object.assign({}, item, { codigo: codigoNormalizado(item), status: item.status || 'ativo' }))
+    }
+  };
+}
+
+function mesmoConteudo(a, b) {
+  return CAMPOS_ITEM.every(campo => {
+    if (campo === 'codigo') return codigoNormalizado(a) === codigoNormalizado(b);
+    if (campo === 'tipo') return a.tipo === b.tipo;
+    return norm(a[campo]) === norm(b[campo]);
+  });
+}
+function camposDiferentes(a, b) {
+  return CAMPOS_ITEM.filter(campo => {
+    if (campo === 'codigo') return codigoNormalizado(a) !== codigoNormalizado(b);
+    if (campo === 'tipo') return a.tipo !== b.tipo;
+    return norm(a[campo]) !== norm(b[campo]);
+  });
+}
+
+// Ao aceitar uma central nova: local idêntico ao central é duplicidade e sai;
+// local diferente com a mesma PK vira conflito na fila (local prevalece).
+function reconciliar(centralItens, locais, agora) {
+  const centralPorPk = new Map((centralItens || []).map(i => [pk(i), i]));
+  const restantes = [];
+  const conflitos = [];
+  let duplicadosRemovidos = 0;
+  for (const local of locais || []) {
+    if (local.status !== 'ativo') { restantes.push(local); continue; }
+    const central = centralPorPk.get(pk(local));
+    if (!central) { restantes.push(local); continue; }
+    if (mesmoConteudo(central, local) && !local.revisar) { duplicadosRemovidos++; continue; }
+    restantes.push(local);
+    conflitos.push({
+      pk: pk(local),
+      localId: local.id,
+      central: JSON.parse(JSON.stringify(central)),
+      detectadoEm: agora || new Date().toISOString()
+    });
+  }
+  return { locais: restantes, conflitos, duplicadosRemovidos };
+}
+
+// Visão da busca: central somente leitura + locais ativos. Local com a mesma
+// PK esconde o central (prevalece, sinalizado se estiver em conflito).
+function montarVisao(centralItens, locais, conflitos) {
+  const pksConflito = new Set((conflitos || []).map(c => c.pk));
+  const locaisAtivos = (locais || []).filter(i => i.status === 'ativo');
+  const pksLocais = new Set(locaisAtivos.map(pk));
+  const visao = [];
+  for (const item of centralItens || []) {
+    if ((item.status || 'ativo') !== 'ativo') continue;
+    if (pksLocais.has(pk(item))) continue;
+    visao.push(Object.assign({}, item, { origem: 'central', conflito: false }));
+  }
+  for (const item of locaisAtivos) {
+    visao.push(Object.assign({}, item, { origem: 'local', conflito: pksConflito.has(pk(item)) }));
+  }
+  return visao;
+}
+
+function itemExportavel(item) {
+  return {
+    id: item.id || undefined,
+    nome: String(item.nome || '').trim(),
+    nomeSistema: String(item.nomeSistema || '').trim(),
+    variante: String(item.variante || '').trim(),
+    categoria: String(item.categoria || '').trim(),
+    tipo: item.tipo,
+    codigo: codigoNormalizado(item),
+    apelidos: String(item.apelidos || '').trim(),
+    obs: String(item.obs || '').trim(),
+    revisar: !!item.revisar,
+    status: item.status || 'ativo',
+    criado: item.criado || null,
+    alterado: item.alterado || null
+  };
+}
+function montarExportacao(locais, versaoCentral, agora) {
+  return {
+    tipo: 'bipou-contribuicao',
+    exportadoEm: agora,
+    versaoCentralBase: versaoCentral || 0,
+    itens: (locais || []).map(itemExportavel)
+  };
+}
+// [nucleo-fim]
+
+// ---------- Códigos de barras (sem biblioteca externa) ----------
+const EAN_L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const EAN_G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+const EAN_R = ['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
+const EAN_PARIDADE = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+
+function modulosEAN(codigo) {
+  let d = soDigitos(codigo);
+  if (d.length === 12) d = '0' + d; // UPC-A como EAN-13 com zero à frente
+  if (d.length === 13) {
+    const paridade = EAN_PARIDADE[Number(d[0])];
+    let m = '101';
+    for (let i = 0; i < 6; i++) m += (paridade[i] === 'L' ? EAN_L : EAN_G)[Number(d[1 + i])];
+    m += '01010';
+    for (let i = 0; i < 6; i++) m += EAN_R[Number(d[7 + i])];
+    return m + '101';
+  }
+  if (d.length === 8) {
+    let m = '101';
+    for (let i = 0; i < 4; i++) m += EAN_L[Number(d[i])];
+    m += '01010';
+    for (let i = 0; i < 4; i++) m += EAN_R[Number(d[4 + i])];
+    return m + '101';
+  }
+  throw new Error('GTIN precisa ter 8, 12 ou 13 dígitos.');
+}
+
+const C128 = ('212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 ' +
+'221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 ' +
+'221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 ' +
+'212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 ' +
+'231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 ' +
+'231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 ' +
+'314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 ' +
+'112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 ' +
+'111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 ' +
+'214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 ' +
+'114131 311141 411131 211412 211214 211232 2331112').split(' ');
+
+function valoresCode128(texto) {
+  const valores = [];
+  if (/^\d+$/.test(texto) && texto.length % 2 === 0) {
+    valores.push(105); // Start C: pares de dígitos
+    for (let i = 0; i < texto.length; i += 2) valores.push(Number(texto.slice(i, i + 2)));
+  } else {
+    valores.push(104); // Start B
+    for (const ch of texto) {
+      const c = ch.charCodeAt(0);
+      if (c < 32 || c > 126) throw new Error('Code 128 aqui aceita só dígitos e letras sem acento.');
+      valores.push(c - 32);
+    }
+  }
+  let soma = valores[0];
+  for (let i = 1; i < valores.length; i++) soma += valores[i] * i;
+  valores.push(soma % 103);
+  valores.push(106);
+  return valores;
+}
+function modulosCode128(texto) {
+  return valoresCode128(texto).map(v => {
+    let m = '', barra = true;
+    for (const largura of C128[v]) { m += (barra ? '1' : '0').repeat(Number(largura)); barra = !barra; }
+    return m;
+  }).join('');
+}
+
+// ---------- Estado local (camadas separadas) ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = iso => iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const CHAVE_ESTADO = 'bipou-v1-estado';
+
+let estado = {
+  central: { versao: 0, atualizadoEm: null, categorias: [], itens: [] },
+  locais: [],
+  categoriasLocais: [],
+  uso: {},        // pk -> { favorito, usos, ultimoUso } — nunca vai para a central
+  conflitos: [],  // fila de revisão: { pk, localId, central, detectadoEm }
+  ordenacao: 'uso'
+};
+let view = 'ativo'; // ativo | revisar | conflitos | lixo
+let cat = '*', q = '';
+let editando = null; // { origem: 'novo'|'local'|'central', id?, pkOriginal? }
+let mergeAtual = null;
+let estadoRede = navigator.onLine ? 'online' : 'offline';
+let ultimaAtualizacao = null;
+
+function carregarEstado() {
+  try {
+    const raw = localStorage.getItem(CHAVE_ESTADO);
+    if (!raw) return;
+    const salvo = JSON.parse(raw);
+    if (salvo && typeof salvo === 'object') {
+      estado.central = salvo.central && Array.isArray(salvo.central.itens) ? salvo.central : estado.central;
+      estado.locais = Array.isArray(salvo.locais) ? salvo.locais : [];
+      estado.categoriasLocais = Array.isArray(salvo.categoriasLocais) ? salvo.categoriasLocais : [];
+      estado.uso = salvo.uso && typeof salvo.uso === 'object' ? salvo.uso : {};
+      estado.conflitos = Array.isArray(salvo.conflitos) ? salvo.conflitos : [];
+      estado.ordenacao = salvo.ordenacao === 'az' ? 'az' : 'uso';
+    }
+  } catch (e) { /* cópia ilegível: começa vazio e a atualização central repõe a lista */ }
+}
+function salvarEstado() {
+  try { localStorage.setItem(CHAVE_ESTADO, JSON.stringify(estado)); }
+  catch (e) { setStatus('Atenção: não consegui guardar no aparelho (' + e.message + '). Exporte as alterações.'); }
+}
+function setStatus(msg) { $('status').textContent = msg || ''; }
+function usoDe(item) {
+  const k = pk(item);
+  if (!estado.uso[k]) estado.uso[k] = { favorito: false, usos: 0, ultimoUso: null };
+  return estado.uso[k];
+}
+function categoriasTodas() {
+  const nomes = [];
+  for (const c of [...(estado.central.categorias || []), ...estado.categoriasLocais,
+                   ...estado.central.itens.map(i => i.categoria),
+                   ...estado.locais.map(i => i.categoria)]) {
+    const nome = String(c || '').trim();
+    if (nome && !nomes.some(n => norm(n) === norm(nome))) nomes.push(nome);
+  }
+  return nomes.length ? nomes : ['Geral'];
+}
+function visaoAtual() { return montarVisao(estado.central.itens, estado.locais, estado.conflitos); }
+function corresponde(item, termos) {
+  const texto = norm([item.nome, item.nomeSistema, item.variante, item.categoria,
+                      item.apelidos, item.codigo, codigoDigitar(item)].join(' '));
+  return termos.every(t => texto.includes(t));
+}
+
+function atualizarRodape() {
+  const c = estado.central;
+  const pendentes = estado.locais.filter(i => i.status === 'ativo' && i.revisar).length;
+  $('rodape').textContent =
+    'Lista central v' + (c.versao || 0) + ' · ' + c.itens.length + ' item(ns)' +
+    (c.atualizadoEm ? ' · atualizada em ' + fmt(c.atualizadoEm) : ' · ainda não baixada') +
+    ' · ' + estadoRede +
+    (ultimaAtualizacao ? ' · conferida às ' + ultimaAtualizacao : '') +
+    ' · ' + estado.locais.filter(i => i.status === 'ativo').length + ' local(is)' +
+    (pendentes ? ' · ' + pendentes + ' à revisar' : '') +
+    (estado.conflitos.length ? ' · ' + estado.conflitos.length + ' conflito(s) na fila' : '');
+}
+
+const ROTULO_CAMPO = { nome: 'Nome', nomeSistema: 'Nome no sistema/etiqueta', variante: 'Variante',
+  categoria: 'Categoria', tipo: 'Tipo', codigo: 'Código', apelidos: 'Apelidos', obs: 'Observação' };
+function valorCampo(item, campo) {
+  if (campo === 'codigo') return codigoNormalizado(item);
+  if (campo === 'tipo') return item.tipo === 'peso' ? 'PESO + CÓDIGO' : 'ESCANEAR';
+  return String(item[campo] || '');
+}
+
+function render() {
+  const visao = visaoAtual();
+  const pendentes = estado.locais.filter(i => i.status === 'ativo' && i.revisar).length;
+  $('vAtivo').setAttribute('aria-pressed', view === 'ativo');
+  $('vRevisar').setAttribute('aria-pressed', view === 'revisar');
+  $('vRevisar').textContent = 'À revisar (' + pendentes + ')';
+  $('vConflitos').setAttribute('aria-pressed', view === 'conflitos');
+  $('vConflitos').textContent = 'Conflitos (' + estado.conflitos.length + ')';
+  $('vLixo').setAttribute('aria-pressed', view === 'lixo');
+  $('ordenacao').value = estado.ordenacao;
+  atualizarRodape();
+
+  if (view === 'conflitos') { renderConflitos(); return; }
+
+  const termos = norm(q.trim()).split(/\s+/).filter(Boolean);
+  let base;
+  if (view === 'lixo') base = estado.locais.filter(i => i.status === 'obsoleto')
+    .map(i => Object.assign({}, i, { origem: 'local', conflito: false }));
+  else if (view === 'revisar') base = visao.filter(i => i.origem === 'local' && i.revisar);
+  else base = visao;
+  base = base.filter(i => corresponde(i, termos));
+
+  const cats = [...new Set(base.map(i => i.categoria).filter(Boolean))];
+  if (cat !== '*' && !cats.includes(cat)) cat = '*';
+  $('tabs').innerHTML = [['*', 'Todas', base.length],
+    ...cats.map(c => [c, c, base.filter(i => i.categoria === c).length])]
+    .map(([v, nome, n]) =>
+      `<button role="tab" data-cat="${esc(v)}" aria-selected="${v === cat}">${esc(nome)}<small>${n}</small></button>`).join('');
+
+  const lista = base.filter(i => cat === '*' || i.categoria === cat).sort((a, b) => {
+    if (estado.ordenacao === 'az')
+      return a.nome.localeCompare(b.nome, 'pt-BR') ||
+        String(a.variante || '').localeCompare(String(b.variante || ''), 'pt-BR') ||
+        codigoNormalizado(a).localeCompare(codigoNormalizado(b), 'pt-BR');
+    const ua = usoDe(a), ub = usoDe(b);
+    return (ub.favorito - ua.favorito) ||
+      String(ub.ultimoUso || '').localeCompare(String(ua.ultimoUso || '')) ||
+      (ub.usos || 0) - (ua.usos || 0) ||
+      a.nome.localeCompare(b.nome, 'pt-BR');
+  });
+
+  if (!lista.length) {
+    $('lista').innerHTML = `<div class="empty">${termos.length ? 'Nada encontrado para essa pesquisa.' :
+      view === 'revisar' ? 'Nada à revisar. Fila limpa.' :
+      view === 'lixo' ? 'A lixeira está vazia.' :
+      'Nenhum produto aqui ainda. Use “Novo produto” para cadastrar o primeiro caso.'}</div>`;
+    return;
+  }
+  const LIMITE = 200;
+  const mostrados = lista.slice(0, LIMITE);
+  $('lista').innerHTML = mostrados.map(i => {
+    const uso = usoDe(i);
+    return `
+    <div class="item">
+      <button class="abrir" data-a="codigo" data-pk="${esc(pk(i))}" data-origem="${i.origem}">
+        <b>${esc(i.nome)}</b>${i.variante ? ' — ' + esc(i.variante) : ''}
+        ${i.nomeSistema ? `<span class="linha2"><span class="meta">Etiqueta: <b>${esc(i.nomeSistema)}</b></span></span>` : ''}
+        <span class="linha2">
+          <span class="tag tipo">${i.tipo === 'peso' ? 'PESO + CÓDIGO' : 'ESCANEAR'}</span>
+          ${i.categoria ? `<span class="tag">${esc(i.categoria)}</span>` : ''}
+          <span class="tag">${i.origem === 'central' ? 'CENTRAL' : 'LOCAL'}</span>
+          ${i.revisar ? '<span class="tag revisar">À REVISAR</span>' : ''}
+          ${i.conflito ? '<span class="tag conflito">CONFLITO</span>' : ''}
+          <span class="meta">${i.tipo === 'peso' ? 'código ' + esc(codigoDigitar(i)) : esc(soDigitos(i.codigo))}</span>
+        </span>
+      </button>
+      <button class="fav" data-a="fav" data-pk="${esc(pk(i))}" title="Favorito" aria-label="Favorito">${uso.favorito ? '★' : '☆'}</button>
+    </div>
+    <div class="acts" style="margin:-2px 0 12px">
+      ${view === 'lixo'
+        ? `<button data-a="rest" data-id="${esc(i.id)}">Restaurar</button><button data-a="del" data-id="${esc(i.id)}" class="danger">Excluir de vez</button>`
+        : `<button data-a="edit" data-pk="${esc(pk(i))}" data-origem="${i.origem}">${i.origem === 'central' ? 'Editar (cria proposta local)' : 'Editar'}</button>` +
+          (i.origem === 'local' ? `<button data-a="lixo" data-id="${esc(i.id)}" class="danger">Mandar para a lixeira</button>` : '')}
+      ${i.obs ? `<span class="meta">${esc(i.obs)}</span>` : ''}
+    </div>`;
+  }).join('') + (lista.length > LIMITE
+    ? `<p class="empty">Mostrando ${LIMITE} de ${lista.length}. Refine a pesquisa para ver o resto.</p>` : '');
+}
+
+function renderConflitos() {
+  $('tabs').innerHTML = '';
+  if (!estado.conflitos.length) {
+    $('lista').innerHTML = '<div class="empty">Nenhum conflito na fila. Quando a lista central atualizar e colidir com um cadastro local, ele aparece aqui — sem travar o caixa.</div>';
+    return;
+  }
+  $('lista').innerHTML = estado.conflitos.map((conflito, indice) => {
+    const local = estado.locais.find(i => i.id === conflito.localId);
+    if (!local) return '';
+    const diferentes = camposDiferentes(conflito.central, local);
+    const linhas = CAMPOS_ITEM.map(campo => `
+      <tr${diferentes.includes(campo) ? ' class="mudou"' : ''}>
+        <th>${esc(ROTULO_CAMPO[campo])}</th>
+        <td>${esc(valorCampo(conflito.central, campo)) || '—'}</td>
+        <td>${esc(valorCampo(local, campo)) || '—'}</td>
+      </tr>`).join('');
+    return `<section class="card">
+      <h3>${esc(local.nome)}${local.variante ? ' — ' + esc(local.variante) : ''}</h3>
+      <p class="meta">Mesma PK <code>${esc(conflito.pk)}</code> na central e no aparelho.
+      Enquanto não resolver, a busca mostra o seu item local, sinalizado.</p>
+      <table class="diff"><tr><th>Campo</th><th>Central</th><th>Local</th></tr>${linhas}</table>
+      <div class="acts">
+        <button data-merge="central" data-indice="${indice}">Usar o central</button>
+        <button data-merge="local" data-indice="${indice}">Manter o local</button>
+        <button data-merge="campos" data-indice="${indice}" class="primary">Campo a campo…</button>
+      </div>
+    </section>`;
+  }).join('');
+}
+
+// ---------- Tela do código ----------
+function desenharCodigo(modulos) {
+  const quieta = 12;
+  const total = modulos.length + quieta * 2;
+  let barras = '', x = quieta;
+  for (const m of modulos) {
+    if (m === '1') barras += `<rect x="${x}" y="0" width="1" height="100"/>`;
+    x++;
+  }
+  const svg = $('codigoSvg');
+  svg.setAttribute('viewBox', `0 0 ${total} 100`);
+  svg.innerHTML = `<rect x="0" y="0" width="${total}" height="100" fill="#fff"/><g fill="#000">${barras}</g>`;
+}
+let wakeLock = null;
+async function abrirCodigo(item) {
+  const uso = usoDe(item);
+  uso.usos = (uso.usos || 0) + 1;
+  uso.ultimoUso = new Date().toISOString();
+  salvarEstado();
+  $('codigoNome').textContent = item.nome;
+  $('codigoVariante').textContent = item.variante || '';
+  $('avisoRevisar').style.display = item.revisar || item.conflito ? 'block' : 'none';
+  $('avisoRevisar').textContent = item.conflito
+    ? 'CONFLITO COM A LISTA CENTRAL — confira nome e variante'
+    : 'CADASTRO À REVISAR — confira nome e variante';
+  $('nomeSistema').style.display = item.nomeSistema ? 'block' : 'none';
+  $('nomeSistema').innerHTML = item.nomeSistema
+    ? '<small>CONFIRA NA ETIQUETA</small>' + esc(item.nomeSistema) : '';
+  if (item.tipo === 'peso') {
+    $('instrucao').innerHTML = 'Digite o <b>peso</b> da etiqueta → aperte <b>X</b> → escaneie o código abaixo';
+    $('digitos').textContent = codigoDigitar(item);
+    desenharCodigo(modulosCode128(codigoDigitar(item)));
+    $('conferencia').textContent = 'Code 128 de ' + codigoDigitar(item) +
+      ' · ou digite ' + codigoDigitar(item) + ' e aperte Enter';
+  } else {
+    $('instrucao').textContent = 'Escaneie o código abaixo';
+    $('digitos').textContent = '';
+    desenharCodigo(modulosEAN(item.codigo));
+    $('conferencia').textContent = soDigitos(item.codigo);
+  }
+  $('telaCodigo').classList.add('aberta');
+  try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  $('voltar').focus();
+}
+function fecharCodigo() {
+  $('telaCodigo').classList.remove('aberta');
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  render();
+  $('busca').focus();
+  $('busca').select();
+}
+$('voltar').onclick = fecharCodigo;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('telaCodigo').classList.contains('aberta')) fecharCodigo();
+});
+
+// ---------- Cadastro (local; central é somente leitura) ----------
+function fillCats(sel) {
+  const cats = categoriasTodas();
+  $('fCat').innerHTML = cats.map(c => `<option>${esc(c)}</option>`).join('') +
+    '<option value="__nova">+ Nova categoria…</option>';
+  $('fCat').value = sel && cats.includes(sel) ? sel : cats[0];
+}
+function rotuloCodigo() {
+  $('fCodigoRotulo').textContent = $('fTipo').value === 'peso'
+    ? 'Código interno, sem zeros à esquerda (ex.: 7379)'
+    : 'GTIN (8, 12 ou 13 dígitos, com dígito verificador)';
+}
+$('fTipo').addEventListener('change', rotuloCodigo);
+$('fCat').addEventListener('change', () => {
+  if ($('fCat').value !== '__nova') return;
+  const nome = (prompt('Nome da nova categoria:') || '').trim();
+  if (nome && !categoriasTodas().some(c => norm(c) === norm(nome))) estado.categoriasLocais.push(nome);
+  fillCats(nome || categoriasTodas()[0]);
+  if (nome) $('fCat').value = categoriasTodas().find(c => norm(c) === norm(nome));
+});
+
+function abrirForm(item, origem) {
+  editando = item
+    ? { origem, id: item.id || null, pkOriginal: pk(item) }
+    : { origem: 'novo', id: null, pkOriginal: null };
+  $('dlgTitulo').textContent = !item ? 'Novo produto'
+    : origem === 'central' ? 'Propor correção do item central' : 'Editar produto local';
+  $('dlgAviso').textContent = origem === 'central'
+    ? 'O item central não muda no aparelho: salvar cria uma proposta local com a mesma PK, para exportar e curar.'
+    : '';
+  $('fNome').value = item ? item.nome : '';
+  $('fVariante').value = item ? (item.variante || '') : '';
+  $('fNomeSistema').value = item ? (item.nomeSistema || '') : '';
+  $('fTipo').value = item ? item.tipo : 'ean';
+  $('fCodigo').value = item ? codigoDigitar(item) : '';
+  $('fApelidos').value = item ? (item.apelidos || '') : '';
+  $('fObs').value = item ? (item.obs || '') : '';
+  // Cadastro rápido nasce À revisar; proposta sobre item central também.
+  $('fRevisar').checked = item && origem === 'local' ? !!item.revisar : true;
+  $('fErro').textContent = '';
+  fillCats(item ? item.categoria : (cat !== '*' ? cat : null));
+  rotuloCodigo();
+  $('dlg').showModal();
+  $('fNome').focus();
+}
+
+$('fSalvar').onclick = () => {
+  const nome = $('fNome').value.trim();
+  const tipo = $('fTipo').value;
+  const codigoBruto = soDigitos($('fCodigo').value);
+  const codigo = tipo === 'peso'
+    ? (codigoBruto.replace(/^0+/, '') || (codigoBruto ? '0' : ''))
+    : codigoBruto;
+  const erro = msg => { $('fErro').textContent = msg; };
+  if (!nome) { erro('Falta o nome do produto.'); $('fNome').focus(); return; }
+  if (tipo === 'ean' && !eanValido(codigo)) {
+    erro('GTIN inválido: confira os dígitos (8, 12 ou 13, com dígito verificador certo).');
+    $('fCodigo').focus(); return;
+  }
+  if (tipo === 'peso' && !codigo) { erro('Falta o código interno do produto pesável.'); $('fCodigo').focus(); return; }
+  if (tipo === 'peso' && !$('fNomeSistema').value.trim() && !$('fRevisar').checked) {
+    erro('Pesável revisado precisa do nome no sistema/etiqueta. Preencha ou marque À revisar.');
+    $('fNomeSistema').focus(); return;
+  }
+  const agora = new Date().toISOString();
+  const dados = {
+    nome, nomeSistema: $('fNomeSistema').value.trim(),
+    variante: $('fVariante').value.trim(), tipo, codigo,
+    categoria: $('fCat').value === '__nova' ? categoriasTodas()[0] : $('fCat').value,
+    apelidos: $('fApelidos').value.trim(), obs: $('fObs').value.trim(),
+    revisar: $('fRevisar').checked, status: 'ativo', alterado: agora
+  };
+  const novaPk = pk(dados);
+  const localExistente = estado.locais.find(i => i.status === 'ativo' && pk(i) === novaPk);
+  const editandoEste = editando && editando.origem === 'local' && localExistente && localExistente.id === editando.id;
+  if (localExistente && !editandoEste) {
+    erro('Já existe um cadastro local com esta PK (' + novaPk + '): “' + localExistente.nome +
+      '”. Edite aquele em vez de duplicar.');
+    return;
+  }
+  if (editando && editando.origem === 'local') {
+    Object.assign(estado.locais.find(i => i.id === editando.id), dados);
+  } else {
+    estado.locais.push(Object.assign({ id: uid(), criado: agora }, dados));
+  }
+  // Se a PK mudou, um conflito antigo da PK anterior deixa de fazer sentido.
+  if (editando && editando.pkOriginal && editando.pkOriginal !== novaPk)
+    estado.conflitos = estado.conflitos.filter(c => c.pk !== editando.pkOriginal);
+  salvarEstado();
+  $('dlg').close();
+  render();
+  setStatus('Alteração guardada neste aparelho às ' + new Date().toLocaleTimeString('pt-BR') +
+    '. Exporte quando quiser enviar para curadoria.');
+};
+$('fCancelar').onclick = () => $('dlg').close();
+$('novo').onclick = () => abrirForm(null, 'novo');
+
+// ---------- Ações da lista e da fila de conflitos ----------
+function itemDaVisao(pkAlvo, origem) {
+  return visaoAtual().find(i => pk(i) === pkAlvo && i.origem === origem) ||
+         visaoAtual().find(i => pk(i) === pkAlvo);
+}
+$('lista').addEventListener('click', e => {
+  const mergeBtn = e.target.closest('button[data-merge]');
+  if (mergeBtn) return resolverConflito(Number(mergeBtn.dataset.indice), mergeBtn.dataset.merge);
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'fav') {
+    const uso = usoDe({ tipo: b.dataset.pk.split(':')[0], codigo: b.dataset.pk.split(':').slice(1).join(':') });
+    uso.favorito = !uso.favorito;
+    salvarEstado(); render(); return;
+  }
+  if (a === 'codigo' || a === 'edit') {
+    const item = itemDaVisao(b.dataset.pk, b.dataset.origem);
+    if (!item) return;
+    if (a === 'codigo') return abrirCodigo(item);
+    return abrirForm(item, item.origem);
+  }
+  const local = estado.locais.find(i => i.id === b.dataset.id);
+  if (!local) return;
+  if (a === 'lixo') { local.status = 'obsoleto'; local.alterado = new Date().toISOString(); }
+  if (a === 'rest') { local.status = 'ativo'; local.alterado = new Date().toISOString(); }
+  if (a === 'del') {
+    if (!confirm('Excluir definitivamente este cadastro local? Não dá para desfazer.')) return;
+    estado.locais = estado.locais.filter(i => i !== local);
+    estado.conflitos = estado.conflitos.filter(c => c.localId !== local.id);
+  }
+  salvarEstado(); render();
+});
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cat]'); if (!b) return;
+  cat = b.dataset.cat; render();
+});
+$('busca').addEventListener('input', e => { q = e.target.value; render(); });
+$('ordenacao').addEventListener('change', e => {
+  estado.ordenacao = e.target.value === 'az' ? 'az' : 'uso';
+  salvarEstado(); render();
+});
+function trocarView(nova) { view = nova; render(); }
+$('vAtivo').onclick = () => trocarView('ativo');
+$('vRevisar').onclick = () => trocarView('revisar');
+$('vConflitos').onclick = () => trocarView('conflitos');
+$('vLixo').onclick = () => trocarView('lixo');
+
+// ---------- Merge local assistido ----------
+function resolverConflito(indice, escolha) {
+  const conflito = estado.conflitos[indice];
+  if (!conflito) return;
+  const local = estado.locais.find(i => i.id === conflito.localId);
+  if (!local) { estado.conflitos.splice(indice, 1); salvarEstado(); render(); return; }
+  if (escolha === 'central') {
+    estado.locais = estado.locais.filter(i => i !== local);
+    estado.conflitos.splice(indice, 1);
+    salvarEstado(); render();
+    setStatus('Conflito resolvido: ficou o item central de “' + conflito.central.nome + '”.');
+    return;
+  }
+  if (escolha === 'local') {
+    estado.conflitos.splice(indice, 1);
+    salvarEstado(); render();
+    setStatus('Conflito resolvido: seu item local de “' + local.nome +
+      '” continua prevalecendo neste aparelho. Exporte para ele ser curado na central.');
+    return;
+  }
+  // Campo a campo: um radio por campo diferente.
+  mergeAtual = { indice, conflito, local };
+  const diferentes = camposDiferentes(conflito.central, local);
+  $('mergeResumo').textContent = local.nome + ' · PK ' + conflito.pk +
+    '. Escolha de onde vem cada campo diferente; o resultado fica local e À revisar.';
+  $('mergeCampos').innerHTML = diferentes.map(campo => `
+    <fieldset class="campoMerge">
+      <legend>${esc(ROTULO_CAMPO[campo])}</legend>
+      <label><input type="radio" name="merge-${campo}" value="central">
+        <span><b>Central:</b> ${esc(valorCampo(conflito.central, campo)) || '—'}</span></label>
+      <label><input type="radio" name="merge-${campo}" value="local" checked>
+        <span><b>Local:</b> ${esc(valorCampo(local, campo)) || '—'}</span></label>
+    </fieldset>`).join('') ||
+    '<p class="meta">Nenhum campo diferente: os dois já são iguais.</p>';
+  $('dlgMerge').showModal();
+}
+$('mergeCancelar').onclick = () => { mergeAtual = null; $('dlgMerge').close(); };
+$('mergeSalvar').onclick = () => {
+  if (!mergeAtual) return;
+  const { indice, conflito, local } = mergeAtual;
+  for (const campo of camposDiferentes(conflito.central, local)) {
+    const escolhido = document.querySelector(`input[name="merge-${campo}"]:checked`);
+    if (escolhido && escolhido.value === 'central')
+      local[campo] = campo === 'codigo' ? codigoNormalizado(conflito.central) : conflito.central[campo];
+  }
+  local.revisar = true;
+  local.alterado = new Date().toISOString();
+  estado.conflitos.splice(indice, 1);
+  mergeAtual = null;
+  salvarEstado();
+  $('dlgMerge').close();
+  render();
+  setStatus('Merge salvo neste aparelho e marcado À revisar. Exporte para curadoria quando quiser.');
+};
+
+// ---------- Lista central: cache primeiro, atualização em segundo plano ----------
+async function atualizarCentral(manual) {
+  if (!navigator.onLine) {
+    estadoRede = 'offline';
+    atualizarRodape();
+    if (manual) setStatus('Sem internet agora. Seguindo com a lista central v' +
+      (estado.central.versao || 0) + ' guardada neste aparelho.');
+    return;
+  }
+  try {
+    const resposta = await fetch('produtos.json', { cache: 'no-store' });
+    if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
+    const dados = await resposta.json();
+    const validacao = validarCentral(dados);
+    if (!validacao.ok) throw new Error(validacao.erro);
+    const nova = validacao.central;
+    ultimaAtualizacao = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const atual = estado.central;
+    const maisNova = nova.versao > (atual.versao || 0) ||
+      (nova.versao === (atual.versao || 0) &&
+       String(nova.atualizadoEm || '') > String(atual.atualizadoEm || ''));
+    if (!maisNova && atual.itens.length) {
+      atualizarRodape();
+      if (manual) setStatus('A lista central já está na v' + atual.versao + '. Nada novo por aqui.');
+      return;
+    }
+    const reconciliacao = reconciliar(nova.itens, estado.locais, new Date().toISOString());
+    estado.central = nova;
+    estado.locais = reconciliacao.locais;
+    estado.conflitos = reconciliacao.conflitos;
+    salvarEstado();
+    render();
+    setStatus('Lista central v' + nova.versao + ' carregada (' + nova.itens.length + ' item(ns)).' +
+      (reconciliacao.duplicadosRemovidos
+        ? ' ' + reconciliacao.duplicadosRemovidos + ' cadastro(s) local(is) idêntico(s) saíram por duplicidade.' : '') +
+      (estado.conflitos.length
+        ? ' ' + estado.conflitos.length + ' conflito(s) foram para a fila de revisão — o caixa não espera.' : ''));
+  } catch (e) {
+    atualizarRodape();
+    setStatus('Não consegui atualizar a lista central agora (' + e.message +
+      '). Seguindo com a v' + (estado.central.versao || 0) + ' guardada neste aparelho.');
+  }
+}
+$('atualizar').onclick = () => atualizarCentral(true);
+window.addEventListener('online', () => { estadoRede = 'online'; atualizarRodape(); atualizarCentral(false); });
+window.addEventListener('offline', () => { estadoRede = 'offline'; atualizarRodape(); });
+
+// ---------- Exportar alterações locais (compartilhar ou baixar) ----------
+function nomeArquivoExportacao(agora) {
+  const carimbo = agora.getFullYear() +
+    String(agora.getMonth() + 1).padStart(2, '0') +
+    String(agora.getDate()).padStart(2, '0') + '-' +
+    String(agora.getHours()).padStart(2, '0') +
+    String(agora.getMinutes()).padStart(2, '0');
+  return 'bipou-alteracoes-' + carimbo + '.json';
+}
+$('exportar').onclick = async () => {
+  if (!estado.locais.length) {
+    setStatus('Nenhuma alteração local para exportar ainda. Cadastre um produto e ele aparece aqui.');
+    return;
+  }
+  // Nome e conteúdo nascem uma vez só e vão iguais para compartilhar e baixar.
+  const agora = new Date();
+  const nomeArquivo = nomeArquivoExportacao(agora);
+  const payload = JSON.stringify(
+    montarExportacao(estado.locais, estado.central.versao, agora.toISOString()), null, 2) + '\n';
+  const arquivo = new File([payload], nomeArquivo, { type: 'application/json' });
+  const baixar = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(arquivo);
+    a.download = nomeArquivo;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    setStatus('Alterações exportadas como ' + nomeArquivo + ' (' + estado.locais.length +
+      ' item(ns) local(is), incluindo os À revisar marcados).');
+  };
+  if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+    try {
+      await navigator.share({ files: [arquivo], title: 'Alterações do Bipou' });
+      setStatus('Alterações compartilhadas (' + nomeArquivo + ').');
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') { setStatus('Compartilhamento cancelado. Nada foi exportado.'); return; }
+      // Compartilhar falhou por outro motivo: cai para o download, mesmo arquivo.
+    }
+  }
+  baixar();
+};
+
+// ---------- PWA: instalação e service worker ----------
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  promptInstalar = e;
+  $('instalar').hidden = false;
+});
+$('instalar').onclick = async () => {
+  if (!promptInstalar) return;
+  promptInstalar.prompt();
+  await promptInstalar.userChoice.catch(() => {});
+  promptInstalar = null;
+  $('instalar').hidden = true;
+};
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {
+      // Sem service worker o app ainda funciona online; offline fica para a próxima abertura.
+    });
+  });
+}
+
+// ---------- Início: cache local primeiro, rede depois ----------
+carregarEstado();
+render();
+if (!estado.central.itens.length && !estado.locais.length)
+  setStatus('Primeira abertura: buscando a lista central. Depois disso, o Bipou abre offline com a última lista guardada.');
+atualizarCentral(false);
+$('busca').focus();
+</script>
+</body>
+</html>

@@ -1,1 +1,69 @@
-# bipou
+# Bipou
+
+Consulta rápida, no celular, de produtos que chegam ao caixa sem um código de
+barras utilizável: caixa de uvas sem a fita do GTIN, etiqueta de pesagem
+dobrada sobre o código, chinelo sem a etiqueta da sola.
+
+Procura pelo nome, toca no produto/variante e mostra o código em tela cheia
+para o scanner de mão ler direto da tela. Produto pesável mostra o código
+interno enorme em Code 128, com o nome do sistema em destaque para conferir
+com a etiqueta: a sequência é **peso → X → escanear**.
+
+## Como funciona
+
+- **PWA offline-first**, HTML/CSS/JavaScript sem biblioteca externa.
+  A primeira abertura precisa de internet para baixar o app e a lista;
+  depois ele abre offline com a última lista central guardada no aparelho.
+- **Lista central** em `produtos.json`, publicada junto da página
+  (GitHub Pages). Ao abrir, o app mostra o cache local imediatamente e tenta
+  atualizar em segundo plano; há botão **Atualizar lista** e o rodapé mostra
+  versão/data da central e o estado online/offline.
+- **Camadas separadas no aparelho:** itens centrais são somente leitura;
+  cadastros locais, favoritos, recentes e usos nunca são apagados por uma
+  atualização central.
+- **Dois modos de operar:** correndo no caixa, o cadastro captura o mínimo e
+  nasce marcado **À revisar**; com calma, revisa nome, nome do sistema e
+  variante e desmarca. Item à revisar não entra na lista central.
+- **PK lógica = `tipo + código`** (`ean + GTIN`; `peso + código interno sem
+  zeros à esquerda`). Se uma atualização central colide com um cadastro local
+  diferente, o conflito vai para uma **fila de revisão** — sem travar o uso —
+  e o merge local permite usar o central, manter o local ou montar o
+  resultado campo a campo.
+- **Exportar alterações** gera um JSON datado com os itens locais
+  (incluindo os à revisar, marcados), pelo compartilhar do Android quando
+  disponível, com download como reserva. A curadoria e o merge na lista
+  central são manuais, pelo conferidor-merge.
+
+## Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `index.html` | O app inteiro (HTML/CSS/JavaScript, sem biblioteca externa). |
+| `produtos.json` | Lista central curada. Começa vazia, só com itens reais. |
+| `manifest.webmanifest` | Manifesto do PWA instalável. |
+| `service-worker.js` | Cache versionado, network-first com fallback offline. |
+| `icons/` | Ícones do app (SVG + PNG 192/512 + maskable). |
+| `RELATORIO-TESTES.md` | O que foi verificado localmente e o que só o celular/Pages confirma. |
+
+## Formato da lista central
+
+```json
+{
+  "versao": 1,
+  "atualizadoEm": "2026-12-19T12:27:00-03:00",
+  "categorias": [],
+  "itens": []
+}
+```
+
+Cada item: `id` estável, `nome`, `nomeSistema` (exatamente como impresso na
+etiqueta de peso; obrigatório nos pesáveis), `variante`, `categoria`,
+`tipo` (`ean` ou `peso`), `codigo` (GTIN ou código interno sem zeros à
+esquerda), `apelidos`, `obs`, `status`, `criado`, `alterado`.
+Favoritos, usos e recentes são dados locais de cada aparelho e ficam fora
+da central de propósito.
+
+## Governança
+
+Leitura para quem conhece o link; escrita e curadoria somente do mantenedor.
+Nada de senha, token ou dado pessoal neste repositório.
