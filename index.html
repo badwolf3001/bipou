@@ -80,36 +80,31 @@ textarea{min-height:70px;resize:vertical}
 #codigoSvg{width:min(96vw,720px);height:auto;margin:8px 0}
 #conferencia{text-align:center;color:#444}
 #voltar{margin-top:auto;font-size:1.15rem;padding:14px 28px;background:#111;color:#fff;border-color:#111}
-/* Grupos: preferência local, 2 ou 3 códigos empilhados para bipar em sequência */
-.grupoForm{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end}
+/* Grupos: preferência local, 2 códigos empilhados para bipar em sequência.
+   Teste real de Roni (19/12/2026): com 3 espaços o código some; a tela
+   fica limitada a 2, com tudo compacto para o código ocupar a altura. */
+.grupoForm{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
 .grupoForm label{margin-top:0}
-@media (max-width:560px){.grupoForm{grid-template-columns:1fr auto}.grupoForm .primary{grid-column:1/-1}}
-#telaGrupo{position:fixed;inset:0;background:#fff;color:#111;display:none;flex-direction:column;align-items:center;padding:12px 14px 14px;overflow:auto;z-index:10}
+@media (max-width:560px){.grupoForm{grid-template-columns:1fr}.grupoForm .primary{grid-column:1/-1}}
+#telaGrupo{position:fixed;inset:0;background:#fff;color:#111;display:none;flex-direction:column;align-items:center;padding:8px 10px;overflow:hidden;z-index:10}
 #telaGrupo.aberta{display:flex}
-#grupoTitulo{margin:0;text-align:center;font-size:1.45rem;line-height:1.15}
-#grupoSubtitulo{text-align:center;color:#555;font-size:.9rem;margin:2px 0 8px}
-#grupoBlocos{flex:1;min-height:0;width:min(100%,760px);display:grid;grid-template-rows:repeat(var(--espacos,2),minmax(0,1fr))}
-.grupoBloco{border-top:3px solid #111;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden}
+#grupoTitulo{margin:0 0 4px;text-align:center;font-size:1.15rem;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#grupoBlocos{flex:1;min-height:0;width:min(100%,760px);display:grid;grid-template-rows:repeat(2,minmax(0,1fr))}
+.grupoBloco{border-top:3px solid #111;padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden}
 .grupoBloco:first-child{border-top-width:1px;border-top-color:#bbb}
-.grupoSeletorLinha{width:100%;display:flex;gap:8px;align-items:center}
+.grupoSeletorLinha{width:100%;display:flex;gap:6px;align-items:center;flex:0 0 auto}
 .grupoSeletorLinha span{font-weight:800;white-space:nowrap}
-.grupoSeletor{flex:1;min-width:0;padding:7px 9px;background:#fff;color:#111;border-color:#999}
-.grupoNome{margin:5px 0 0;text-align:center;font-size:1.18rem;line-height:1.15}
-.grupoVariante{text-align:center;color:#444;line-height:1.15}
-.grupoAviso{background:var(--warn-bg);color:var(--warn);border:2px solid var(--warn);border-radius:8px;padding:4px 10px;font-weight:800;text-align:center;margin-top:6px;font-size:.9rem}
-.grupoNomeSistema{text-align:center;font-weight:800;letter-spacing:.02em;border:2px solid #111;border-radius:8px;padding:4px 12px;margin-top:6px;line-height:1.2}
-.grupoNomeSistema small{display:block;font-size:.68rem;font-weight:600;color:#444;letter-spacing:.08em}
-.grupoInstrucao{text-align:center;margin-top:5px;line-height:1.25}
-.grupoCodigo{width:min(94vw,640px);max-width:100%;margin-top:4px}
-#grupoBlocos.qtd2 .grupoCodigo{height:clamp(92px,19vh,176px)}
-#grupoBlocos.qtd3 .grupoCodigo{height:clamp(62px,12.5vh,122px)}
-#grupoBlocos.qtd3 .grupoNome{font-size:1.02rem}
-#grupoBlocos.qtd3 .grupoNomeSistema{font-size:.92rem;padding:3px 9px}
-.grupoDigitos{font-weight:800;letter-spacing:.1em;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}
-#grupoBlocos.qtd2 .grupoDigitos{font-size:clamp(1.5rem,7vw,2.4rem)}
-#grupoBlocos.qtd3 .grupoDigitos{font-size:clamp(1.15rem,5.5vw,1.8rem)}
+.grupoSeletor{flex:1;min-width:0;height:38px;padding:4px 8px;background:#fff;color:#111;border-color:#999;font-size:.95rem}
+.grupoNomeLinha{display:flex;gap:6px;align-items:center;justify-content:center;max-width:100%;margin-top:3px;flex:0 0 auto}
+.grupoNome{margin:0;text-align:center;font-size:1.05rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grupoSelo{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:99px;padding:1px 8px;font-weight:800;font-size:.68rem;letter-spacing:.04em;white-space:nowrap}
+.grupoNomeSistema{max-width:100%;text-align:center;font-weight:800;font-size:.95rem;letter-spacing:.02em;border:2px solid #111;border-radius:6px;padding:1px 10px;margin-top:3px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
+.grupoNomeSistema small{font-size:.62rem;font-weight:600;color:#444;letter-spacing:.08em;margin-right:6px}
+.grupoInstrucao{text-align:center;margin-top:2px;line-height:1.2;font-size:.9rem;flex:0 0 auto}
+.grupoCodigo{width:100%;flex:1 1 auto;min-height:0;margin-top:2px;display:block}
+.grupoDigitos{font-weight:800;letter-spacing:.08em;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums;font-size:clamp(1.25rem,6vw,1.9rem);flex:0 0 auto;white-space:nowrap}
 .grupoVazio{color:#555;text-align:center;margin:auto 0;padding:12px}
-#voltarGrupo{position:sticky;bottom:0;margin-top:10px;font-size:1.15rem;padding:14px 28px;background:#111;color:#fff;border-color:#111;width:min(100%,440px);flex:0 0 auto}
+#voltarGrupo{margin-top:6px;height:48px;font-size:1.05rem;padding:8px 28px;background:#111;color:#fff;border-color:#111;width:min(100%,440px);flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -156,7 +151,6 @@ textarea{min-height:70px;resize:vertical}
 
 <div id="telaGrupo" role="dialog" aria-modal="true" aria-labelledby="grupoTitulo">
   <h2 id="grupoTitulo"></h2>
-  <div id="grupoSubtitulo">A última escolha de cada espaço fica guardada neste aparelho.</div>
   <div id="grupoBlocos"></div>
   <button id="voltarGrupo">← Voltar</button>
 </div>
@@ -166,12 +160,7 @@ textarea{min-height:70px;resize:vertical}
   <p class="meta" style="margin:0">Grupo é preferência deste aparelho: não entra na lista central nem na exportação de produtos.</p>
   <label for="gNome">Nome do grupo</label>
   <input type="text" id="gNome" placeholder="Ex.: SAC">
-  <label for="gQuantidade">Espaços na tela</label>
-  <select id="gQuantidade">
-    <option value="2">2 produtos</option>
-    <option value="3">3 produtos</option>
-  </select>
-  <p class="meta">Ao voltar de 3 para 2, a terceira escolha continua guardada para quando o grupo tiver 3 espaços de novo.</p>
+  <p class="meta">São 2 produtos por tela: no teste real, com 3 o código de barras ficava pequeno demais para bipar. Se este grupo tinha uma terceira escolha guardada, ela continua guardada no aparelho, só não aparece.</p>
   <div class="erro" id="gErro"></div>
   <div class="acts" style="justify-content:flex-end">
     <button id="gCancelar">Cancelar</button>
@@ -368,18 +357,19 @@ function montarExportacao(locais, versaoCentral, agora) {
     itens: (locais || []).map(itemExportavel)
   };
 }
-// Grupos são preferência local do aparelho: id, nome, quantidade (2 ou 3) e a
-// última escolha de cada espaço como PK tipo:código (ou vazio). As escolhas
-// têm sempre 3 posições guardadas, mesmo num grupo de 2, para a terceira
-// escolha sobreviver a uma redução temporária. Grupo não entra na exportação
-// de produtos nem na lista central.
+// Grupos são preferência local do aparelho: id, nome e a última escolha de
+// cada espaço como PK tipo:código (ou vazio). A tela mostra 2 produtos:
+// no teste real de Roni (19/12/2026) 3 códigos ficavam pequenos demais.
+// As escolhas continuam com 3 posições guardadas, para a terceira escolha
+// de um grupo antigo não se perder na conversão para 2. Grupo não entra na
+// exportação de produtos nem na lista central.
 function normalizarGrupo(grupo) {
   if (!grupo || typeof grupo !== 'object') return null;
   const escolhas = Array.isArray(grupo.escolhas) ? grupo.escolhas : [];
   return {
     id: String(grupo.id || ''),
     nome: String(grupo.nome || '').trim() || 'Grupo sem nome',
-    quantidade: Number(grupo.quantidade) === 3 ? 3 : 2,
+    quantidade: 2, // grupo antigo de 3 abre com 2; escolhas[2] fica guardada
     escolhas: [0, 1, 2].map(i => typeof escolhas[i] === 'string' ? escolhas[i] : '')
   };
 }
@@ -394,10 +384,10 @@ function definirEscolhaGrupo(grupo, indice, escolha) {
   grupo.escolhas[indice] = typeof escolha === 'string' ? escolha : '';
   return grupo;
 }
-function definirQuantidadeGrupo(grupo, quantidade) {
+function definirQuantidadeGrupo(grupo) {
   if (!grupo) return grupo;
   grupo.escolhas = normalizarGrupo(grupo).escolhas;
-  grupo.quantidade = Number(quantidade) === 3 ? 3 : 2;
+  grupo.quantidade = 2;
   return grupo;
 }
 function opcoesParaGrupo(visao) {
@@ -717,18 +707,11 @@ function renderGrupos() {
   $('lista').innerHTML = `
     <section class="card">
       <h3>Novo grupo</h3>
-      <p class="meta">Para bipar 2 ou 3 produtos em sequência sem voltar à busca, como o grupo SAC de sacolas. O grupo e a última escolha de cada espaço ficam só neste aparelho.</p>
+      <p class="meta">Para bipar 2 produtos em sequência sem voltar à busca, como o grupo SAC de sacolas. O grupo e a última escolha de cada espaço ficam só neste aparelho.</p>
       <div class="grupoForm">
         <div>
           <label for="novoGrupoNome">Nome do grupo</label>
           <input type="text" id="novoGrupoNome" placeholder="Ex.: SAC" autocomplete="off">
-        </div>
-        <div>
-          <label for="novoGrupoQuantidade">Espaços</label>
-          <select id="novoGrupoQuantidade">
-            <option value="2">2 produtos</option>
-            <option value="3">3 produtos</option>
-          </select>
         </div>
         <button id="criarGrupo" class="primary">Criar e abrir</button>
       </div>
@@ -744,7 +727,7 @@ function renderGrupos() {
     }
     const grupo = normalizarGrupo({
       id: uid(), nome,
-      quantidade: Number($('novoGrupoQuantidade').value),
+      quantidade: 2,
       escolhas: ['', '', '']
     });
     estado.grupos.push(grupo);
@@ -768,13 +751,13 @@ function blocoGrupoHtml(grupo, indice, visao, opcoes) {
   if (!escolha) {
     corpo = '<div class="grupoVazio">Nenhum produto escolhido neste espaço.<br>Escolha no seletor acima; a escolha fica guardada.</div>';
   } else if (!item) {
-    corpo = `<div class="grupoAviso">Produto guardado não está mais disponível (${esc(escolha)}).</div>
-      <div class="grupoVazio">Ele pode ter saído da lista ou ido para a lixeira. Escolha outro produto no seletor acima.</div>`;
+    corpo = `<div class="grupoNomeLinha"><span class="grupoSelo">INDISPONÍVEL</span></div>
+      <div class="grupoVazio">Produto guardado não está mais disponível (${esc(escolha)}).<br>Ele pode ter saído da lista ou ido para a lixeira. Escolha outro no seletor acima.</div>`;
   } else {
-    const aviso = item.conflito
-      ? '<div class="grupoAviso">CONFLITO COM A LISTA CENTRAL — confira nome e variante</div>'
+    const selo = item.conflito
+      ? '<span class="grupoSelo" title="Conflito com a lista central — confira nome e variante">CONFLITO</span>'
       : item.revisar
-        ? '<div class="grupoAviso">CADASTRO À REVISAR — confira nome e variante</div>' : '';
+        ? '<span class="grupoSelo" title="Cadastro à revisar — confira nome e variante">À REVISAR</span>' : '';
     const nomeSistema = item.nomeSistema
       ? `<div class="grupoNomeSistema"><small>CONFIRA NA ETIQUETA</small>${esc(item.nomeSistema)}</div>` : '';
     const instrucao = item.tipo === 'peso'
@@ -782,10 +765,9 @@ function blocoGrupoHtml(grupo, indice, visao, opcoes) {
     const codigo = item.tipo === 'peso' ? codigoDigitar(item) : soDigitos(item.codigo);
     const modulos = item.tipo === 'peso' ? modulosCode128(codigo) : modulosEAN(item.codigo);
     corpo = `
-      <h3 class="grupoNome">${esc(item.nome)}</h3>
-      ${item.variante ? `<div class="grupoVariante">${esc(item.variante)}</div>` : ''}
-      ${aviso}${nomeSistema}${instrucao}
-      ${svgCodigoHtml(modulos, 'grupoCodigo')}
+      <div class="grupoNomeLinha"><h3 class="grupoNome">${esc(item.nome)}${item.variante ? ' — ' + esc(item.variante) : ''}</h3>${selo}</div>
+      ${nomeSistema}${instrucao}
+      ${svgCodigoHtml(modulos, 'grupoCodigo', true)}
       <div class="grupoDigitos">${esc(codigo)}</div>`;
   }
   return `<section class="grupoBloco" aria-label="Espaço ${indice + 1} do grupo">
@@ -803,8 +785,7 @@ function renderGrupoAberto() {
   const opcoes = opcoesParaGrupo(visao);
   $('grupoTitulo').textContent = grupo.nome;
   const blocos = $('grupoBlocos');
-  blocos.className = 'qtd' + grupo.quantidade;
-  blocos.style.setProperty('--espacos', grupo.quantidade);
+  blocos.className = 'qtd2';
   blocos.innerHTML = Array.from({ length: grupo.quantidade },
     (_, indice) => blocoGrupoHtml(grupo, indice, visao, opcoes)).join('');
 }
@@ -840,7 +821,6 @@ $('grupoBlocos').addEventListener('change', e => {
 function abrirEditarGrupo(grupo) {
   editandoGrupoId = grupo.id;
   $('gNome').value = grupo.nome;
-  $('gQuantidade').value = String(grupo.quantidade);
   $('gErro').textContent = '';
   $('dlgGrupo').showModal();
   $('gNome').focus();
@@ -852,7 +832,7 @@ $('gSalvar').onclick = () => {
   if (!grupo) { $('dlgGrupo').close(); return; }
   if (!nome) { $('gErro').textContent = 'O grupo precisa de um nome.'; $('gNome').focus(); return; }
   grupo.nome = nome;
-  definirQuantidadeGrupo(grupo, Number($('gQuantidade').value));
+  definirQuantidadeGrupo(grupo);
   editandoGrupoId = null;
   salvarEstado();
   $('dlgGrupo').close();
@@ -893,9 +873,15 @@ function desenharCodigo(modulos) {
   svg.setAttribute('viewBox', conteudo.viewBox);
   svg.innerHTML = conteudo.html;
 }
-function svgCodigoHtml(modulos, classe) {
+function svgCodigoHtml(modulos, classe, esticar) {
   const conteudo = conteudoSvgCodigo(modulos);
-  return `<svg class="${esc(classe || '')}" viewBox="${conteudo.viewBox}" role="img" aria-label="Código de barras">${conteudo.html}</svg>`;
+  // No grupo o SVG ocupa a largura e a altura do bloco (preserveAspectRatio
+  // "none"): sem isso o viewBox ~119x100 com "meet" vira um código estreito
+  // no centro da caixa larga, como nas capturas de Roni. Esticar só muda a
+  // altura das barras e a largura dos módulos proporcionalmente, sem trocar
+  // a sequência de barras/espaços que o scanner lê.
+  const aspecto = esticar ? ' preserveAspectRatio="none"' : '';
+  return `<svg class="${esc(classe || '')}" viewBox="${conteudo.viewBox}"${aspecto} role="img" aria-label="Código de barras">${conteudo.html}</svg>`;
 }
 let wakeLock = null;
 async function pedirWakeLock() {

@@ -29,12 +29,13 @@ com a etiqueta: a sequência é **peso → X → escanear**.
   diferente, o conflito vai para uma **fila de revisão** — sem travar o uso —
   e o merge local permite usar o central, manter o local ou montar o
   resultado campo a campo.
-- **Grupos** (ex.: SAC, de sacolas) mostram 2 ou 3 códigos empilhados na
-  mesma tela, para bipar em sequência sem voltar à busca. Cada espaço tem um
+- **Grupos** (ex.: SAC, de sacolas) mostram 2 códigos empilhados na mesma
+  tela, para bipar em sequência sem voltar à busca. Cada espaço tem um
   seletor para escolher/trocar o produto na hora, e a última escolha fica
   guardada. Grupo é preferência de cada aparelho: não entra na lista central
   nem na exportação de produtos, e trocar o seletor não conta como uso.
-  Reduzir um grupo de 3 para 2 espaços preserva a terceira escolha guardada.
+  São só 2 espaços: no teste real, com 3 o código de barras ficava pequeno
+  demais. Grupo antigo de 3 abre com 2, sem apagar a terceira escolha.
 - **Exportar alterações** gera um JSON datado com os itens locais
   (incluindo os à revisar, marcados), pelo compartilhar do Android quando
   disponível, com download como reserva. A curadoria e o merge na lista
