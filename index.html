@@ -23,7 +23,7 @@ button{border:1px solid var(--line);background:var(--card);border-radius:6px;pad
 button:hover{border-color:var(--acc)}
 button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 button.danger{color:var(--bad)}
-button[hidden]{display:none}
+button[hidden],[hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input[type=search],input[type=text],select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
@@ -80,23 +80,55 @@ textarea{min-height:70px;resize:vertical}
 #codigoSvg{width:min(96vw,720px);height:auto;margin:8px 0}
 #conferencia{text-align:center;color:#444}
 #voltar{margin-top:auto;font-size:1.15rem;padding:14px 28px;background:#111;color:#fff;border-color:#111}
+/* Grupos: preferência local, 2 ou 3 códigos empilhados para bipar em sequência */
+.grupoForm{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end}
+.grupoForm label{margin-top:0}
+@media (max-width:560px){.grupoForm{grid-template-columns:1fr auto}.grupoForm .primary{grid-column:1/-1}}
+#telaGrupo{position:fixed;inset:0;background:#fff;color:#111;display:none;flex-direction:column;align-items:center;padding:12px 14px 14px;overflow:auto;z-index:10}
+#telaGrupo.aberta{display:flex}
+#grupoTitulo{margin:0;text-align:center;font-size:1.45rem;line-height:1.15}
+#grupoSubtitulo{text-align:center;color:#555;font-size:.9rem;margin:2px 0 8px}
+#grupoBlocos{flex:1;min-height:0;width:min(100%,760px);display:grid;grid-template-rows:repeat(var(--espacos,2),minmax(0,1fr))}
+.grupoBloco{border-top:3px solid #111;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden}
+.grupoBloco:first-child{border-top-width:1px;border-top-color:#bbb}
+.grupoSeletorLinha{width:100%;display:flex;gap:8px;align-items:center}
+.grupoSeletorLinha span{font-weight:800;white-space:nowrap}
+.grupoSeletor{flex:1;min-width:0;padding:7px 9px;background:#fff;color:#111;border-color:#999}
+.grupoNome{margin:5px 0 0;text-align:center;font-size:1.18rem;line-height:1.15}
+.grupoVariante{text-align:center;color:#444;line-height:1.15}
+.grupoAviso{background:var(--warn-bg);color:var(--warn);border:2px solid var(--warn);border-radius:8px;padding:4px 10px;font-weight:800;text-align:center;margin-top:6px;font-size:.9rem}
+.grupoNomeSistema{text-align:center;font-weight:800;letter-spacing:.02em;border:2px solid #111;border-radius:8px;padding:4px 12px;margin-top:6px;line-height:1.2}
+.grupoNomeSistema small{display:block;font-size:.68rem;font-weight:600;color:#444;letter-spacing:.08em}
+.grupoInstrucao{text-align:center;margin-top:5px;line-height:1.25}
+.grupoCodigo{width:min(94vw,640px);max-width:100%;margin-top:4px}
+#grupoBlocos.qtd2 .grupoCodigo{height:clamp(92px,19vh,176px)}
+#grupoBlocos.qtd3 .grupoCodigo{height:clamp(62px,12.5vh,122px)}
+#grupoBlocos.qtd3 .grupoNome{font-size:1.02rem}
+#grupoBlocos.qtd3 .grupoNomeSistema{font-size:.92rem;padding:3px 9px}
+.grupoDigitos{font-weight:800;letter-spacing:.1em;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}
+#grupoBlocos.qtd2 .grupoDigitos{font-size:clamp(1.5rem,7vw,2.4rem)}
+#grupoBlocos.qtd3 .grupoDigitos{font-size:clamp(1.15rem,5.5vw,1.8rem)}
+.grupoVazio{color:#555;text-align:center;margin:auto 0;padding:12px}
+#voltarGrupo{position:sticky;bottom:0;margin-top:10px;font-size:1.15rem;padding:14px 28px;background:#111;color:#fff;border-color:#111;width:min(100%,440px);flex:0 0 auto}
 </style>
 </head>
 <body>
 <header>
   <h1>Bipou <small>produto sem código? procura, toca, bipou.</small></h1>
   <button id="novo" class="primary">Novo produto</button>
+  <button id="abrirGrupos">Grupos</button>
   <button id="atualizar">Atualizar lista</button>
   <button id="exportar">Exportar alterações</button>
   <button id="instalar" hidden>Instalar app</button>
 </header>
 <main>
-  <div class="bar">
+  <div class="bar" id="barraBusca">
     <input type="search" id="busca" placeholder="Pesquisar: chinelo 41, bacon, uva…" aria-label="Pesquisar" autocomplete="off">
     <div class="seg" role="group" aria-label="Visão">
       <button id="vAtivo" aria-pressed="true">Ativos</button>
       <button id="vRevisar" aria-pressed="false">À revisar</button>
       <button id="vConflitos" aria-pressed="false">Conflitos</button>
+      <button id="vGrupos" aria-pressed="false">Grupos</button>
       <button id="vLixo" aria-pressed="false">Lixeira</button>
     </div>
     <select id="ordenacao" aria-label="Ordenação da lista">
@@ -121,6 +153,31 @@ textarea{min-height:70px;resize:vertical}
   <div id="conferencia"></div>
   <button id="voltar">← Voltar à busca</button>
 </div>
+
+<div id="telaGrupo" role="dialog" aria-modal="true" aria-labelledby="grupoTitulo">
+  <h2 id="grupoTitulo"></h2>
+  <div id="grupoSubtitulo">A última escolha de cada espaço fica guardada neste aparelho.</div>
+  <div id="grupoBlocos"></div>
+  <button id="voltarGrupo">← Voltar</button>
+</div>
+
+<dialog id="dlgGrupo">
+  <h2 style="margin:0 0 4px;font-size:1.1rem">Editar grupo</h2>
+  <p class="meta" style="margin:0">Grupo é preferência deste aparelho: não entra na lista central nem na exportação de produtos.</p>
+  <label for="gNome">Nome do grupo</label>
+  <input type="text" id="gNome" placeholder="Ex.: SAC">
+  <label for="gQuantidade">Espaços na tela</label>
+  <select id="gQuantidade">
+    <option value="2">2 produtos</option>
+    <option value="3">3 produtos</option>
+  </select>
+  <p class="meta">Ao voltar de 3 para 2, a terceira escolha continua guardada para quando o grupo tiver 3 espaços de novo.</p>
+  <div class="erro" id="gErro"></div>
+  <div class="acts" style="justify-content:flex-end">
+    <button id="gCancelar">Cancelar</button>
+    <button id="gSalvar" class="primary">Salvar grupo</button>
+  </div>
+</dialog>
 
 <dialog id="dlg">
   <h2 id="dlgTitulo" style="margin:0 0 4px;font-size:1.1rem"></h2>
@@ -311,6 +368,72 @@ function montarExportacao(locais, versaoCentral, agora) {
     itens: (locais || []).map(itemExportavel)
   };
 }
+// Grupos são preferência local do aparelho: id, nome, quantidade (2 ou 3) e a
+// última escolha de cada espaço como PK tipo:código (ou vazio). As escolhas
+// têm sempre 3 posições guardadas, mesmo num grupo de 2, para a terceira
+// escolha sobreviver a uma redução temporária. Grupo não entra na exportação
+// de produtos nem na lista central.
+function normalizarGrupo(grupo) {
+  if (!grupo || typeof grupo !== 'object') return null;
+  const escolhas = Array.isArray(grupo.escolhas) ? grupo.escolhas : [];
+  return {
+    id: String(grupo.id || ''),
+    nome: String(grupo.nome || '').trim() || 'Grupo sem nome',
+    quantidade: Number(grupo.quantidade) === 3 ? 3 : 2,
+    escolhas: [0, 1, 2].map(i => typeof escolhas[i] === 'string' ? escolhas[i] : '')
+  };
+}
+function normalizarGrupos(grupos) {
+  return (Array.isArray(grupos) ? grupos : [])
+    .map(normalizarGrupo)
+    .filter(grupo => grupo && grupo.id);
+}
+function definirEscolhaGrupo(grupo, indice, escolha) {
+  if (!grupo || indice < 0 || indice > 2) return grupo;
+  grupo.escolhas = normalizarGrupo(grupo).escolhas;
+  grupo.escolhas[indice] = typeof escolha === 'string' ? escolha : '';
+  return grupo;
+}
+function definirQuantidadeGrupo(grupo, quantidade) {
+  if (!grupo) return grupo;
+  grupo.escolhas = normalizarGrupo(grupo).escolhas;
+  grupo.quantidade = Number(quantidade) === 3 ? 3 : 2;
+  return grupo;
+}
+function opcoesParaGrupo(visao) {
+  return [...(visao || [])].sort((a, b) =>
+    String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR') ||
+    String(a.variante || '').localeCompare(String(b.variante || ''), 'pt-BR') ||
+    String(a.tipo || '').localeCompare(String(b.tipo || ''), 'pt-BR') ||
+    codigoNormalizado(a).localeCompare(codigoNormalizado(b), 'pt-BR'));
+}
+function itemDaEscolhaGrupo(escolha, visao) {
+  if (!escolha) return null;
+  return (visao || []).find(item => pk(item) === escolha) || null;
+}
+
+// Migração segura do estado guardado: estado antigo, sem o campo grupos,
+// ganha a lista vazia sem perder central, locais, uso, conflitos ou ordenação.
+function estadoDeSalvo(salvo) {
+  const estado = {
+    central: { versao: 0, atualizadoEm: null, categorias: [], itens: [] },
+    locais: [],
+    categoriasLocais: [],
+    uso: {},
+    conflitos: [],
+    ordenacao: 'uso',
+    grupos: []
+  };
+  if (!salvo || typeof salvo !== 'object') return estado;
+  if (salvo.central && Array.isArray(salvo.central.itens)) estado.central = salvo.central;
+  estado.locais = Array.isArray(salvo.locais) ? salvo.locais : [];
+  estado.categoriasLocais = Array.isArray(salvo.categoriasLocais) ? salvo.categoriasLocais : [];
+  estado.uso = salvo.uso && typeof salvo.uso === 'object' ? salvo.uso : {};
+  estado.conflitos = Array.isArray(salvo.conflitos) ? salvo.conflitos : [];
+  estado.ordenacao = salvo.ordenacao === 'az' ? 'az' : 'uso';
+  estado.grupos = normalizarGrupos(salvo.grupos);
+  return estado;
+}
 // [nucleo-fim]
 
 // ---------- Códigos de barras (sem biblioteca externa) ----------
@@ -386,17 +509,12 @@ const fmt = iso => iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'sho
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const CHAVE_ESTADO = 'bipou-v1-estado';
 
-let estado = {
-  central: { versao: 0, atualizadoEm: null, categorias: [], itens: [] },
-  locais: [],
-  categoriasLocais: [],
-  uso: {},        // pk -> { favorito, usos, ultimoUso } — nunca vai para a central
-  conflitos: [],  // fila de revisão: { pk, localId, central, detectadoEm }
-  ordenacao: 'uso'
-};
-let view = 'ativo'; // ativo | revisar | conflitos | lixo
+let estado = estadoDeSalvo(null);
+let view = 'ativo'; // ativo | revisar | conflitos | grupos | lixo
 let cat = '*', q = '';
 let editando = null; // { origem: 'novo'|'local'|'central', id?, pkOriginal? }
+let editandoGrupoId = null;
+let grupoAbertoId = null;
 let mergeAtual = null;
 let estadoRede = navigator.onLine ? 'online' : 'offline';
 let ultimaAtualizacao = null;
@@ -405,15 +523,7 @@ function carregarEstado() {
   try {
     const raw = localStorage.getItem(CHAVE_ESTADO);
     if (!raw) return;
-    const salvo = JSON.parse(raw);
-    if (salvo && typeof salvo === 'object') {
-      estado.central = salvo.central && Array.isArray(salvo.central.itens) ? salvo.central : estado.central;
-      estado.locais = Array.isArray(salvo.locais) ? salvo.locais : [];
-      estado.categoriasLocais = Array.isArray(salvo.categoriasLocais) ? salvo.categoriasLocais : [];
-      estado.uso = salvo.uso && typeof salvo.uso === 'object' ? salvo.uso : {};
-      estado.conflitos = Array.isArray(salvo.conflitos) ? salvo.conflitos : [];
-      estado.ordenacao = salvo.ordenacao === 'az' ? 'az' : 'uso';
-    }
+    estado = estadoDeSalvo(JSON.parse(raw));
   } catch (e) { /* cópia ilegível: começa vazio e a atualização central repõe a lista */ }
 }
 function salvarEstado() {
@@ -453,7 +563,8 @@ function atualizarRodape() {
     (ultimaAtualizacao ? ' · conferida às ' + ultimaAtualizacao : '') +
     ' · ' + estado.locais.filter(i => i.status === 'ativo').length + ' local(is)' +
     (pendentes ? ' · ' + pendentes + ' à revisar' : '') +
-    (estado.conflitos.length ? ' · ' + estado.conflitos.length + ' conflito(s) na fila' : '');
+    (estado.conflitos.length ? ' · ' + estado.conflitos.length + ' conflito(s) na fila' : '') +
+    (estado.grupos.length ? ' · ' + estado.grupos.length + ' grupo(s) neste aparelho' : '');
 }
 
 const ROTULO_CAMPO = { nome: 'Nome', nomeSistema: 'Nome no sistema/etiqueta', variante: 'Variante',
@@ -472,11 +583,16 @@ function render() {
   $('vRevisar').textContent = 'À revisar (' + pendentes + ')';
   $('vConflitos').setAttribute('aria-pressed', view === 'conflitos');
   $('vConflitos').textContent = 'Conflitos (' + estado.conflitos.length + ')';
+  $('vGrupos').setAttribute('aria-pressed', view === 'grupos');
+  $('vGrupos').textContent = 'Grupos (' + estado.grupos.length + ')';
   $('vLixo').setAttribute('aria-pressed', view === 'lixo');
   $('ordenacao').value = estado.ordenacao;
+  $('busca').hidden = view === 'grupos';
+  $('ordenacao').hidden = view === 'grupos';
   atualizarRodape();
 
   if (view === 'conflitos') { renderConflitos(); return; }
+  if (view === 'grupos') { renderGrupos(); return; }
 
   const termos = norm(q.trim()).split(/\s+/).filter(Boolean);
   let base;
@@ -573,8 +689,192 @@ function renderConflitos() {
   }).join('');
 }
 
+// ---------- Grupos (preferência local do aparelho) ----------
+function grupoPorId(id) { return estado.grupos.find(g => g.id === id) || null; }
+function rotuloOpcaoGrupo(item) {
+  return item.nome + (item.variante ? ' — ' + item.variante : '') +
+    ' · ' + (item.tipo === 'peso' ? 'PESO + CÓDIGO ' + codigoDigitar(item) : 'ESCANEAR ' + soDigitos(item.codigo)) +
+    (item.revisar ? ' · À REVISAR' : '') + (item.conflito ? ' · CONFLITO' : '');
+}
+function renderGrupos() {
+  $('tabs').innerHTML = '';
+  const visao = visaoAtual();
+  const cartoes = estado.grupos.map(grupo => {
+    const resumo = grupo.escolhas.slice(0, grupo.quantidade).map((escolha, i) => {
+      const item = itemDaEscolhaGrupo(escolha, visao);
+      return (i + 1) + '. ' + (!escolha ? 'vazio' : item ? item.nome + (item.variante ? ' — ' + item.variante : '') : 'indisponível (' + escolha + ')');
+    }).join(' · ');
+    return `<section class="card">
+      <h3>${esc(grupo.nome)}</h3>
+      <p class="meta">${grupo.quantidade} produto(s) na tela · ${esc(resumo)}</p>
+      <div class="acts">
+        <button data-grupo-a="abrir" data-id="${esc(grupo.id)}" class="primary">Abrir grupo</button>
+        <button data-grupo-a="editar" data-id="${esc(grupo.id)}">Editar</button>
+        <button data-grupo-a="excluir" data-id="${esc(grupo.id)}" class="danger">Excluir</button>
+      </div>
+    </section>`;
+  }).join('');
+  $('lista').innerHTML = `
+    <section class="card">
+      <h3>Novo grupo</h3>
+      <p class="meta">Para bipar 2 ou 3 produtos em sequência sem voltar à busca, como o grupo SAC de sacolas. O grupo e a última escolha de cada espaço ficam só neste aparelho.</p>
+      <div class="grupoForm">
+        <div>
+          <label for="novoGrupoNome">Nome do grupo</label>
+          <input type="text" id="novoGrupoNome" placeholder="Ex.: SAC" autocomplete="off">
+        </div>
+        <div>
+          <label for="novoGrupoQuantidade">Espaços</label>
+          <select id="novoGrupoQuantidade">
+            <option value="2">2 produtos</option>
+            <option value="3">3 produtos</option>
+          </select>
+        </div>
+        <button id="criarGrupo" class="primary">Criar e abrir</button>
+      </div>
+      <div class="erro" id="novoGrupoErro"></div>
+    </section>
+    ${cartoes || '<div class="empty">Nenhum grupo ainda. Crie o primeiro aqui em cima.</div>'}`;
+  $('criarGrupo').onclick = () => {
+    const nome = $('novoGrupoNome').value.trim();
+    if (!nome) {
+      $('novoGrupoErro').textContent = 'Dê um nome ao grupo, ex.: SAC.';
+      $('novoGrupoNome').focus();
+      return;
+    }
+    const grupo = normalizarGrupo({
+      id: uid(), nome,
+      quantidade: Number($('novoGrupoQuantidade').value),
+      escolhas: ['', '', '']
+    });
+    estado.grupos.push(grupo);
+    salvarEstado();
+    render();
+    abrirGrupo(grupo.id);
+  };
+}
+
+function blocoGrupoHtml(grupo, indice, visao, opcoes) {
+  const escolha = grupo.escolhas[indice] || '';
+  const item = itemDaEscolhaGrupo(escolha, visao);
+  const opcoesHtml = [
+    `<option value=""${!escolha ? ' selected' : ''}>— escolher produto —</option>`,
+    ...(escolha && !item
+      ? [`<option value="${esc(escolha)}" selected>Indisponível agora: ${esc(escolha)}</option>`] : []),
+    ...opcoes.map(opcao =>
+      `<option value="${esc(pk(opcao))}"${pk(opcao) === escolha ? ' selected' : ''}>${esc(rotuloOpcaoGrupo(opcao))}</option>`)
+  ].join('');
+  let corpo;
+  if (!escolha) {
+    corpo = '<div class="grupoVazio">Nenhum produto escolhido neste espaço.<br>Escolha no seletor acima; a escolha fica guardada.</div>';
+  } else if (!item) {
+    corpo = `<div class="grupoAviso">Produto guardado não está mais disponível (${esc(escolha)}).</div>
+      <div class="grupoVazio">Ele pode ter saído da lista ou ido para a lixeira. Escolha outro produto no seletor acima.</div>`;
+  } else {
+    const aviso = item.conflito
+      ? '<div class="grupoAviso">CONFLITO COM A LISTA CENTRAL — confira nome e variante</div>'
+      : item.revisar
+        ? '<div class="grupoAviso">CADASTRO À REVISAR — confira nome e variante</div>' : '';
+    const nomeSistema = item.nomeSistema
+      ? `<div class="grupoNomeSistema"><small>CONFIRA NA ETIQUETA</small>${esc(item.nomeSistema)}</div>` : '';
+    const instrucao = item.tipo === 'peso'
+      ? '<div class="grupoInstrucao">Digite o <b>peso</b> → aperte <b>X</b> → escaneie o código</div>' : '';
+    const codigo = item.tipo === 'peso' ? codigoDigitar(item) : soDigitos(item.codigo);
+    const modulos = item.tipo === 'peso' ? modulosCode128(codigo) : modulosEAN(item.codigo);
+    corpo = `
+      <h3 class="grupoNome">${esc(item.nome)}</h3>
+      ${item.variante ? `<div class="grupoVariante">${esc(item.variante)}</div>` : ''}
+      ${aviso}${nomeSistema}${instrucao}
+      ${svgCodigoHtml(modulos, 'grupoCodigo')}
+      <div class="grupoDigitos">${esc(codigo)}</div>`;
+  }
+  return `<section class="grupoBloco" aria-label="Espaço ${indice + 1} do grupo">
+    <div class="grupoSeletorLinha">
+      <span>${indice + 1}.</span>
+      <select class="grupoSeletor" data-indice="${indice}" aria-label="Produto do espaço ${indice + 1}">${opcoesHtml}</select>
+    </div>
+    ${corpo}
+  </section>`;
+}
+function renderGrupoAberto() {
+  const grupo = grupoPorId(grupoAbertoId);
+  if (!grupo) return;
+  const visao = visaoAtual();
+  const opcoes = opcoesParaGrupo(visao);
+  $('grupoTitulo').textContent = grupo.nome;
+  const blocos = $('grupoBlocos');
+  blocos.className = 'qtd' + grupo.quantidade;
+  blocos.style.setProperty('--espacos', grupo.quantidade);
+  blocos.innerHTML = Array.from({ length: grupo.quantidade },
+    (_, indice) => blocoGrupoHtml(grupo, indice, visao, opcoes)).join('');
+}
+async function abrirGrupo(id) {
+  const grupo = grupoPorId(id);
+  if (!grupo) return;
+  grupoAbertoId = id;
+  renderGrupoAberto();
+  $('telaGrupo').classList.add('aberta');
+  await pedirWakeLock();
+  $('voltarGrupo').focus();
+}
+function fecharGrupo() {
+  $('telaGrupo').classList.remove('aberta');
+  grupoAbertoId = null;
+  liberarWakeLock();
+  view = 'grupos';
+  render();
+}
+$('voltarGrupo').onclick = fecharGrupo;
+$('grupoBlocos').addEventListener('change', e => {
+  const seletor = e.target.closest('select.grupoSeletor');
+  const grupo = grupoPorId(grupoAbertoId);
+  if (!seletor || !grupo) return;
+  // Trocar o seletor só guarda a última escolha; não conta como uso do produto.
+  definirEscolhaGrupo(grupo, Number(seletor.dataset.indice), seletor.value);
+  salvarEstado();
+  renderGrupoAberto();
+  const novoSeletor = document.querySelector(
+    `select.grupoSeletor[data-indice="${seletor.dataset.indice}"]`);
+  if (novoSeletor) novoSeletor.focus();
+});
+function abrirEditarGrupo(grupo) {
+  editandoGrupoId = grupo.id;
+  $('gNome').value = grupo.nome;
+  $('gQuantidade').value = String(grupo.quantidade);
+  $('gErro').textContent = '';
+  $('dlgGrupo').showModal();
+  $('gNome').focus();
+}
+$('gCancelar').onclick = () => { editandoGrupoId = null; $('dlgGrupo').close(); };
+$('gSalvar').onclick = () => {
+  const grupo = grupoPorId(editandoGrupoId);
+  const nome = $('gNome').value.trim();
+  if (!grupo) { $('dlgGrupo').close(); return; }
+  if (!nome) { $('gErro').textContent = 'O grupo precisa de um nome.'; $('gNome').focus(); return; }
+  grupo.nome = nome;
+  definirQuantidadeGrupo(grupo, Number($('gQuantidade').value));
+  editandoGrupoId = null;
+  salvarEstado();
+  $('dlgGrupo').close();
+  render();
+  if (grupoAbertoId === grupo.id) renderGrupoAberto();
+  setStatus('Grupo “' + grupo.nome + '” guardado neste aparelho.');
+};
+function excluirGrupo(grupo) {
+  if (!confirm('Excluir o grupo “' + grupo.nome + '” deste aparelho? Os produtos não são apagados.')) return;
+  estado.grupos = estado.grupos.filter(g => g.id !== grupo.id);
+  if (grupoAbertoId === grupo.id) {
+    $('telaGrupo').classList.remove('aberta');
+    grupoAbertoId = null;
+    liberarWakeLock();
+  }
+  salvarEstado();
+  render();
+  setStatus('Grupo “' + grupo.nome + '” excluído deste aparelho.');
+}
+
 // ---------- Tela do código ----------
-function desenharCodigo(modulos) {
+function conteudoSvgCodigo(modulos) {
   const quieta = 12;
   const total = modulos.length + quieta * 2;
   let barras = '', x = quieta;
@@ -582,11 +882,28 @@ function desenharCodigo(modulos) {
     if (m === '1') barras += `<rect x="${x}" y="0" width="1" height="100"/>`;
     x++;
   }
+  return {
+    viewBox: `0 0 ${total} 100`,
+    html: `<rect x="0" y="0" width="${total}" height="100" fill="#fff"/><g fill="#000">${barras}</g>`
+  };
+}
+function desenharCodigo(modulos) {
+  const conteudo = conteudoSvgCodigo(modulos);
   const svg = $('codigoSvg');
-  svg.setAttribute('viewBox', `0 0 ${total} 100`);
-  svg.innerHTML = `<rect x="0" y="0" width="${total}" height="100" fill="#fff"/><g fill="#000">${barras}</g>`;
+  svg.setAttribute('viewBox', conteudo.viewBox);
+  svg.innerHTML = conteudo.html;
+}
+function svgCodigoHtml(modulos, classe) {
+  const conteudo = conteudoSvgCodigo(modulos);
+  return `<svg class="${esc(classe || '')}" viewBox="${conteudo.viewBox}" role="img" aria-label="Código de barras">${conteudo.html}</svg>`;
 }
 let wakeLock = null;
+async function pedirWakeLock() {
+  try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+function liberarWakeLock() {
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
 async function abrirCodigo(item) {
   const uso = usoDe(item);
   uso.usos = (uso.usos || 0) + 1;
@@ -614,19 +931,21 @@ async function abrirCodigo(item) {
     $('conferencia').textContent = soDigitos(item.codigo);
   }
   $('telaCodigo').classList.add('aberta');
-  try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  await pedirWakeLock();
   $('voltar').focus();
 }
 function fecharCodigo() {
   $('telaCodigo').classList.remove('aberta');
-  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  liberarWakeLock();
   render();
   $('busca').focus();
   $('busca').select();
 }
 $('voltar').onclick = fecharCodigo;
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('telaCodigo').classList.contains('aberta')) fecharCodigo();
+  if (e.key !== 'Escape') return;
+  if ($('telaGrupo').classList.contains('aberta')) fecharGrupo();
+  else if ($('telaCodigo').classList.contains('aberta')) fecharCodigo();
 });
 
 // ---------- Cadastro (local; central é somente leitura) ----------
@@ -732,6 +1051,15 @@ function itemDaVisao(pkAlvo, origem) {
          visaoAtual().find(i => pk(i) === pkAlvo);
 }
 $('lista').addEventListener('click', e => {
+  const grupoBtn = e.target.closest('button[data-grupo-a]');
+  if (grupoBtn) {
+    const grupo = grupoPorId(grupoBtn.dataset.id);
+    if (!grupo) return;
+    if (grupoBtn.dataset.grupoA === 'abrir') return abrirGrupo(grupo.id);
+    if (grupoBtn.dataset.grupoA === 'editar') return abrirEditarGrupo(grupo);
+    if (grupoBtn.dataset.grupoA === 'excluir') return excluirGrupo(grupo);
+    return;
+  }
   const mergeBtn = e.target.closest('button[data-merge]');
   if (mergeBtn) return resolverConflito(Number(mergeBtn.dataset.indice), mergeBtn.dataset.merge);
   const b = e.target.closest('button[data-a]'); if (!b) return;
@@ -771,7 +1099,12 @@ function trocarView(nova) { view = nova; render(); }
 $('vAtivo').onclick = () => trocarView('ativo');
 $('vRevisar').onclick = () => trocarView('revisar');
 $('vConflitos').onclick = () => trocarView('conflitos');
+$('vGrupos').onclick = () => trocarView('grupos');
 $('vLixo').onclick = () => trocarView('lixo');
+$('abrirGrupos').onclick = () => {
+  trocarView('grupos');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
 
 // ---------- Merge local assistido ----------
 function resolverConflito(indice, escolha) {
@@ -860,6 +1193,7 @@ async function atualizarCentral(manual) {
     estado.conflitos = reconciliacao.conflitos;
     salvarEstado();
     render();
+    if (grupoAbertoId) renderGrupoAberto();
     setStatus('Lista central v' + nova.versao + ' carregada (' + nova.itens.length + ' item(ns)).' +
       (reconciliacao.duplicadosRemovidos
         ? ' ' + reconciliacao.duplicadosRemovidos + ' cadastro(s) local(is) idêntico(s) saíram por duplicidade.' : '') +
