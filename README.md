@@ -36,6 +36,9 @@ com a etiqueta: a sequência é **peso → X → escanear**.
   nem na exportação de produtos, e trocar o seletor não conta como uso.
   São só 2 espaços: no teste real, com 3 o código de barras ficava pequeno
   demais. Grupo antigo de 3 abre com 2, sem apagar a terceira escolha.
+  Editar um produto trocando o código (ex.: corrigir um GTIN provisório)
+  migra as escolhas dos grupos e o favorito/usos para o código novo.
+  A tela do grupo não mantém a tela ligada (bateria); a individual mantém.
 - **Exportar alterações** gera um JSON datado com os itens locais
   (incluindo os à revisar, marcados), pelo compartilhar do Android quando
   disponível, com download como reserva. A curadoria e o merge na lista
@@ -74,3 +77,4 @@ fora da central de propósito.
 
 Leitura para quem conhece o link; escrita e curadoria somente do mantenedor.
 Nada de senha, token ou dado pessoal neste repositório.
+

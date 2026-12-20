@@ -401,6 +401,35 @@ function itemDaEscolhaGrupo(escolha, visao) {
   if (!escolha) return null;
   return (visao || []).find(item => pk(item) === escolha) || null;
 }
+// Editar um produto trocando o código muda a PK dele. Sem migrar o que está
+// guardado por PK, a escolha do grupo vira "Indisponível agora: ean:..." e o
+// favorito/contagem de usos se perdem. Migra escolhas de todos os grupos
+// (incluindo a terceira posição guardada) e a entrada de uso, mesclando com
+// a da PK nova se ela já existir. Retorna quantas escolhas foram migradas.
+function migrarPkGuardada(estadoAlvo, pkAntiga, pkNova) {
+  if (!estadoAlvo || !pkAntiga || !pkNova || pkAntiga === pkNova) return 0;
+  let migradas = 0;
+  for (const grupo of estadoAlvo.grupos || []) {
+    if (!grupo || !Array.isArray(grupo.escolhas)) continue;
+    grupo.escolhas = grupo.escolhas.map(escolha => {
+      if (escolha !== pkAntiga) return escolha;
+      migradas++;
+      return pkNova;
+    });
+  }
+  const uso = estadoAlvo.uso || (estadoAlvo.uso = {});
+  const antigo = uso[pkAntiga];
+  if (antigo) {
+    const atual = uso[pkNova] || { favorito: false, usos: 0, ultimoUso: null };
+    uso[pkNova] = {
+      favorito: !!(atual.favorito || antigo.favorito),
+      usos: (Number(atual.usos) || 0) + (Number(antigo.usos) || 0),
+      ultimoUso: [atual.ultimoUso, antigo.ultimoUso].filter(Boolean).sort().pop() || null
+    };
+    delete uso[pkAntiga];
+  }
+  return migradas;
+}
 
 // Migração segura do estado guardado: estado antigo, sem o campo grupos,
 // ganha a lista vazia sem perder central, locais, uso, conflitos ou ordenação.
@@ -789,19 +818,19 @@ function renderGrupoAberto() {
   blocos.innerHTML = Array.from({ length: grupo.quantidade },
     (_, indice) => blocoGrupoHtml(grupo, indice, visao, opcoes)).join('');
 }
-async function abrirGrupo(id) {
+// Sem wake lock no grupo: Roni pediu para não manter a tela ligada aqui,
+// para a bateria durar até o fim do dia. A tela individual de código mantém.
+function abrirGrupo(id) {
   const grupo = grupoPorId(id);
   if (!grupo) return;
   grupoAbertoId = id;
   renderGrupoAberto();
   $('telaGrupo').classList.add('aberta');
-  await pedirWakeLock();
   $('voltarGrupo').focus();
 }
 function fecharGrupo() {
   $('telaGrupo').classList.remove('aberta');
   grupoAbertoId = null;
-  liberarWakeLock();
   view = 'grupos';
   render();
 }
@@ -846,7 +875,6 @@ function excluirGrupo(grupo) {
   if (grupoAbertoId === grupo.id) {
     $('telaGrupo').classList.remove('aberta');
     grupoAbertoId = null;
-    liberarWakeLock();
   }
   salvarEstado();
   render();
@@ -1019,9 +1047,14 @@ $('fSalvar').onclick = () => {
   } else {
     estado.locais.push(Object.assign({ id: uid(), criado: agora }, dados));
   }
-  // Se a PK mudou, um conflito antigo da PK anterior deixa de fazer sentido.
-  if (editando && editando.pkOriginal && editando.pkOriginal !== novaPk)
+  // Se a PK mudou (ex.: GTIN provisório corrigido), migra o que está guardado
+  // por PK — escolhas dos grupos e uso/favorito — para o produto não virar
+  // "indisponível" no grupo. Um conflito antigo da PK anterior também deixa
+  // de fazer sentido.
+  if (editando && editando.pkOriginal && editando.pkOriginal !== novaPk) {
+    migrarPkGuardada(estado, editando.pkOriginal, novaPk);
     estado.conflitos = estado.conflitos.filter(c => c.pk !== editando.pkOriginal);
+  }
   salvarEstado();
   $('dlg').close();
   render();
