@@ -1,6 +1,6 @@
 {
-  "versao": 3,
-  "atualizadoEm": "2026-12-21T01:33:57.445-03:00",
+  "versao": 4,
+  "atualizadoEm": "2026-12-21T01:39:49.078-03:00",
   "categorias": [
     "Açougue",
     "Bebidas",
@@ -3029,6 +3029,21 @@
       "status": "ativo",
       "criado": "2026-12-21T04:33:57.445Z",
       "alterado": "2026-12-21T04:33:57.445Z"
+    },
+    {
+      "id": "central-peso-6444",
+      "nome": "Bacon de paleta Pamplona",
+      "nomeSistema": "BACON PAMPLO FRAC KG",
+      "variante": "",
+      "categoria": "Frios",
+      "tipo": "peso",
+      "codigo": "6444",
+      "apelidos": "bacon pamplo frac",
+      "obs": "Etiqueta rasgada na foto; código 6444 achado por Roni na legenda da mensagem do fiscal em 21/12/2026 e confere com o dígito verificador da etiqueta.",
+      "revisar": true,
+      "status": "ativo",
+      "criado": "2026-12-21T04:39:49.078Z",
+      "alterado": "2026-12-21T04:39:49.078Z"
     }
   ]
 }
