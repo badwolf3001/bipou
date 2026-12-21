@@ -23,7 +23,10 @@ com a etiqueta: a sequência é **peso → X → escanear**.
   atualização central.
 - **Dois modos de operar:** correndo no caixa, o cadastro captura o mínimo e
   nasce marcado **À revisar**; com calma, revisa nome, nome do sistema e
-  variante e desmarca. Item à revisar não entra na lista central.
+  variante e desmarca. Item à revisar pode entrar na lista central como
+  provisório (ex.: lista de hortifruti transcrita de foto): aparece com
+  selo À REVISAR, entra na fila de revisão de todos os aparelhos e a
+  correção feita no celular volta por exportação para o merge do curador.
 - **PK lógica = `tipo + código`** (`ean + GTIN`; `peso + código interno sem
   zeros à esquerda`). Se uma atualização central colide com um cadastro local
   diferente, o conflito vai para uma **fila de revisão** — sem travar o uso —
@@ -49,7 +52,7 @@ com a etiqueta: a sequência é **peso → X → escanear**.
 | Arquivo | Papel |
 |---|---|
 | `index.html` | O app inteiro (HTML/CSS/JavaScript, sem biblioteca externa). |
-| `produtos.json` | Lista central curada. Começa vazia, só com itens reais. |
+| `produtos.json` | Lista central curada, só com itens reais; provisórios vão marcados À revisar. |
 | `manifest.webmanifest` | Manifesto do PWA instalável. |
 | `service-worker.js` | Cache versionado, network-first com fallback offline. |
 | `icons/` | Ícones do app (SVG + PNG 192/512 + maskable). |
@@ -59,9 +62,9 @@ com a etiqueta: a sequência é **peso → X → escanear**.
 
 ```json
 {
-  "versao": 1,
-  "atualizadoEm": "2026-12-19T12:27:00-03:00",
-  "categorias": [],
+  "versao": 2,
+  "atualizadoEm": "2026-12-21T00:26:33-03:00",
+  "categorias": ["Hortifruti"],
   "itens": []
 }
 ```
@@ -69,7 +72,7 @@ com a etiqueta: a sequência é **peso → X → escanear**.
 Cada item: `id` estável, `nome`, `nomeSistema` (exatamente como impresso na
 etiqueta de peso; obrigatório nos pesáveis), `variante`, `categoria`,
 `tipo` (`ean` ou `peso`), `codigo` (GTIN ou código interno sem zeros à
-esquerda), `apelidos`, `obs`, `status`, `criado`, `alterado`.
+esquerda), `apelidos`, `obs`, `revisar`, `status`, `criado`, `alterado`.
 Favoritos, usos, recentes e grupos são dados locais de cada aparelho e ficam
 fora da central de propósito.
 

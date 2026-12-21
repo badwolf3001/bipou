@@ -245,13 +245,14 @@ function validarItemCentral(item) {
   const erros = [];
   if (!item || typeof item !== 'object') return ['item não é um objeto'];
   if (!String(item.nome || '').trim()) erros.push('sem nome');
-  if (item.revisar === true) erros.push('marcado À revisar não entra na central');
+  // Item central pode nascer À revisar (ex.: lista de hortifruti transcrita):
+  // aparece com selo, entra na fila de revisão e a correção volta por exportação.
   if (item.tipo !== 'ean' && item.tipo !== 'peso') erros.push('tipo precisa ser ean ou peso');
   const cod = codigoNormalizado(item);
   if (!cod) erros.push('sem código');
   if (item.tipo === 'ean' && cod && !eanValido(cod)) erros.push('GTIN com dígito verificador inválido');
-  if (item.tipo === 'peso' && !String(item.nomeSistema || '').trim())
-    erros.push('pesável sem nomeSistema');
+  if (item.tipo === 'peso' && !item.revisar && !String(item.nomeSistema || '').trim())
+    erros.push('pesável revisado sem nomeSistema');
   return erros;
 }
 function validarCentral(dados) {
@@ -302,7 +303,7 @@ function reconciliar(centralItens, locais, agora) {
     if (local.status !== 'ativo') { restantes.push(local); continue; }
     const central = centralPorPk.get(pk(local));
     if (!central) { restantes.push(local); continue; }
-    if (mesmoConteudo(central, local) && !local.revisar) { duplicadosRemovidos++; continue; }
+    if (mesmoConteudo(central, local) && !!local.revisar === !!central.revisar) { duplicadosRemovidos++; continue; }
     restantes.push(local);
     conflitos.push({
       pk: pk(local),
@@ -574,7 +575,7 @@ function corresponde(item, termos) {
 
 function atualizarRodape() {
   const c = estado.central;
-  const pendentes = estado.locais.filter(i => i.status === 'ativo' && i.revisar).length;
+  const pendentes = visaoAtual().filter(i => i.revisar).length;
   $('rodape').textContent =
     'Lista central v' + (c.versao || 0) + ' · ' + c.itens.length + ' item(ns)' +
     (c.atualizadoEm ? ' · atualizada em ' + fmt(c.atualizadoEm) : ' · ainda não baixada') +
@@ -596,7 +597,7 @@ function valorCampo(item, campo) {
 
 function render() {
   const visao = visaoAtual();
-  const pendentes = estado.locais.filter(i => i.status === 'ativo' && i.revisar).length;
+  const pendentes = visao.filter(i => i.revisar).length;
   $('vAtivo').setAttribute('aria-pressed', view === 'ativo');
   $('vRevisar').setAttribute('aria-pressed', view === 'revisar');
   $('vRevisar').textContent = 'À revisar (' + pendentes + ')';
@@ -617,7 +618,7 @@ function render() {
   let base;
   if (view === 'lixo') base = estado.locais.filter(i => i.status === 'obsoleto')
     .map(i => Object.assign({}, i, { origem: 'local', conflito: false }));
-  else if (view === 'revisar') base = visao.filter(i => i.origem === 'local' && i.revisar);
+  else if (view === 'revisar') base = visao.filter(i => i.revisar);
   else base = visao;
   base = base.filter(i => corresponde(i, termos));
 
@@ -999,8 +1000,9 @@ function abrirForm(item, origem) {
   $('fCodigo').value = item ? codigoDigitar(item) : '';
   $('fApelidos').value = item ? (item.apelidos || '') : '';
   $('fObs').value = item ? (item.obs || '') : '';
-  // Cadastro rápido nasce À revisar; proposta sobre item central também.
-  $('fRevisar').checked = item && origem === 'local' ? !!item.revisar : true;
+  // Cadastro rápido nasce À revisar. Editando item existente, a marca vem
+  // como está: conferir e desmarcar é o ato de revisar, também no central.
+  $('fRevisar').checked = item ? !!item.revisar : true;
   $('fErro').textContent = '';
   fillCats(item ? item.categoria : (cat !== '*' ? cat : null));
   rotuloCodigo();
