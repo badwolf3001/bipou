@@ -114,6 +114,7 @@ textarea{min-height:70px;resize:vertical}
   <button id="abrirGrupos">Grupos</button>
   <button id="atualizar">Atualizar lista</button>
   <button id="exportar">Exportar alterações</button>
+  <button id="ajudaBtn">Ajuda</button>
   <button id="instalar" hidden>Instalar app</button>
 </header>
 <main>
@@ -156,6 +157,53 @@ textarea{min-height:70px;resize:vertical}
   <div id="grupoBlocos"></div>
   <button id="voltarGrupo">← Voltar</button>
 </div>
+
+<dialog id="dlgAjuda" style="max-height:88dvh;overflow:auto">
+<h1>Ajuda do Bipou</h1>
+<p class="sub">Produto sem código de barras utilizável? Busca no Bipou, toca no produto e mostra o código para o scanner de mão ler da tela.</p>
+
+<h2>Instalar no celular</h2>
+<ul>
+  <li><strong>Android:</strong> abra o link do Bipou no Chrome e toque em <strong>Instalar app</strong> (ou no menu ⋮ → “Instalar app”).</li>
+  <li><strong>iPhone:</strong> abra o link no Safari, toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>.</li>
+</ul>
+<p>Depois de instalado e aberto uma vez com internet, o Bipou funciona <strong>offline</strong> com a última lista baixada.</p>
+
+<h2>Usar no caixa</h2>
+<ol>
+  <li>Digite parte do nome do produto na busca. Pode digitar várias palavras, em qualquer ordem, sem se preocupar com acento.</li>
+  <li>Toque no produto (e na variante) certa.</li>
+  <li>Mostre o código grande da tela para o scanner de mão.</li>
+</ol>
+<ul>
+  <li><strong>ESCANEAR:</strong> é só bipar o código da tela.</li>
+  <li><strong>PESO + CÓDIGO:</strong> digite o peso da etiqueta, aperte <strong>X</strong> e escaneie o código da tela. Confira o nome na caixa <strong>CONFIRA NA ETIQUETA</strong>: ele tem que ser o mesmo nome impresso na etiqueta de peso.</li>
+</ul>
+
+<h2>Lista inicial e categorias</h2>
+<p>A aba <strong>Filtrado</strong> mostra a lista inicial. No botão <strong>Categorias</strong> você marca quais categorias aparecem nela — desmarcar Hortifruti, por exemplo, limpa a lista inicial, mas a aba Hortifruti continua visível para entrar quando precisar. A <strong>busca procura em tudo</strong>, mesmo nas categorias desmarcadas. A escolha fica guardada no aparelho.</p>
+
+<h2>Fora da prateleira</h2>
+<p>Produto que não tem hoje na loja? Use <strong>Tirar da prateleira</strong>: ele some da busca e das categorias, mas fica guardado na aba <strong>Fora da prateleira</strong>. Quando voltar, é só tocar em <strong>Voltar para a prateleira</strong>.</p>
+
+<h2>Selo À REVISAR</h2>
+<p>Item com selo <strong>À REVISAR</strong> ainda não foi conferido por completo — pode usar, mas confira nome e variante com atenção. Se notar algo errado, corrija pelo <strong>Editar</strong> e exporte (veja abaixo).</p>
+
+<h2>Cadastrar ou corrigir</h2>
+<p>Com cliente esperando, cadastre o mínimo para não perder o código: ele nasce marcado <strong>À revisar</strong> e você confere com calma depois. Melhor ver depois com calma do que fazer o cliente esperar.</p>
+<p>Suas alterações ficam guardadas no seu aparelho. Para elas entrarem na lista de todo mundo, toque em <strong>Exportar alterações</strong> e mande o arquivo para o Roni, que faz a curadoria e publica a lista central nova.</p>
+
+<h2>Grupos</h2>
+<p>Em <strong>Grupos</strong> você monta uma tela com dois produtos para bipar um atrás do outro — por exemplo, as sacolas. A última escolha de cada espaço fica guardada.</p>
+
+<h2>Atualizar a lista</h2>
+<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v8 · Lista central v6</code>.</p>
+
+<p class="aviso">Travou em alguma coisa? Anota o produto e o código e fala com o Roni — é ele quem cuida da lista central.</p>
+  <div class="acts" style="justify-content:flex-end">
+    <button id="ajudaFechar" class="primary">Fechar</button>
+  </div>
+</dialog>
 
 <dialog id="dlgCategorias">
   <h2 style="margin:0 0 4px;font-size:1.1rem">Categorias na lista inicial</h2>
@@ -617,7 +665,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const fmt = iso => iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const CHAVE_ESTADO = 'bipou-v1-estado';
-const VERSAO_APP = 7;
+const VERSAO_APP = 8;
 
 let estado = estadoDeSalvo(null);
 let view = 'ativo'; // ativo | revisar | prateleira | conflitos | grupos | lixo
@@ -1241,6 +1289,8 @@ function abrirCategorias() {
     ' style="width:22px;height:22px"> <span>' + esc(c) + '</span></label>').join('');
   $('dlgCategorias').showModal();
 }
+$('ajudaBtn').onclick = () => $('dlgAjuda').showModal();
+$('ajudaFechar').onclick = () => $('dlgAjuda').close();
 $('categoriasBtn').onclick = abrirCategorias;
 $('categoriasLista').addEventListener('change', e => {
   const caixa = e.target.closest('input[data-categoria]'); if (!caixa) return;
