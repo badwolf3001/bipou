@@ -1,5 +1,510 @@
 {
-  "versao": 1,
-  "atualizadoEm": "2026-12-21T09:34:16-03:00",
-  "itens": []
+  "versao": 2,
+  "atualizadoEm": "2026-12-21T10:34:33-03:00",
+  "itens": [
+    {
+      "pk": "peso:5501",
+      "tipo": "peso",
+      "codigo": "5501",
+      "nome": "Abóbora Mini Pumpkino",
+      "motivo": "",
+      "desde": "2026-12-21T13:22:13.282Z"
+    },
+    {
+      "pk": "peso:6195",
+      "tipo": "peso",
+      "codigo": "6195",
+      "nome": "Acerola",
+      "motivo": "",
+      "desde": "2026-12-21T13:22:36.971Z"
+    },
+    {
+      "pk": "peso:7533",
+      "tipo": "peso",
+      "codigo": "7533",
+      "nome": "Aipim",
+      "motivo": "",
+      "desde": "2026-12-21T13:22:47.553Z"
+    },
+    {
+      "pk": "peso:1047",
+      "tipo": "peso",
+      "codigo": "1047",
+      "nome": "Ameixa Importada",
+      "motivo": "",
+      "desde": "2026-12-21T13:22:51.191Z"
+    },
+    {
+      "pk": "peso:7814",
+      "tipo": "peso",
+      "codigo": "7814",
+      "nome": "Ameixa Seca S/c",
+      "motivo": "",
+      "desde": "2026-12-21T13:23:05.703Z"
+    },
+    {
+      "pk": "peso:4940",
+      "tipo": "peso",
+      "codigo": "4940",
+      "nome": "Atemoia",
+      "motivo": "",
+      "desde": "2026-12-21T13:23:08.951Z"
+    },
+    {
+      "pk": "peso:587",
+      "tipo": "peso",
+      "codigo": "587",
+      "nome": "Banana Comprida",
+      "motivo": "",
+      "desde": "2026-12-21T13:23:12.955Z"
+    },
+    {
+      "pk": "peso:7672",
+      "tipo": "peso",
+      "codigo": "7672",
+      "nome": "Banana Maçã Orgânica",
+      "motivo": "",
+      "desde": "2026-12-21T13:23:16.126Z"
+    },
+    {
+      "pk": "peso:7416",
+      "tipo": "peso",
+      "codigo": "7416",
+      "nome": "Banana Nanica Orgânica",
+      "motivo": "",
+      "desde": "2026-12-21T13:23:20.245Z"
+    },
+    {
+      "pk": "peso:1738",
+      "tipo": "peso",
+      "codigo": "1738",
+      "nome": "Banana Ouro",
+      "motivo": "",
+      "desde": "2026-12-21T13:23:24.529Z"
+    },
+    {
+      "pk": "peso:584",
+      "tipo": "peso",
+      "codigo": "584",
+      "nome": "Banana Pacovam",
+      "motivo": "",
+      "desde": "2026-12-21T13:23:28.508Z"
+    },
+    {
+      "pk": "peso:7426",
+      "tipo": "peso",
+      "codigo": "7426",
+      "nome": "Banana Prata Orgânica",
+      "motivo": "",
+      "desde": "2026-12-21T13:23:32.546Z"
+    },
+    {
+      "pk": "peso:7665",
+      "tipo": "peso",
+      "codigo": "7665",
+      "nome": "Banana Terra Orgânica",
+      "motivo": "",
+      "desde": "2026-12-21T13:23:35.886Z"
+    },
+    {
+      "pk": "peso:7203",
+      "tipo": "peso",
+      "codigo": "7203",
+      "nome": "Banana Thap Maeo Orgânica",
+      "motivo": "",
+      "desde": "2026-12-21T13:23:39.629Z"
+    },
+    {
+      "pk": "peso:1440",
+      "tipo": "peso",
+      "codigo": "1440",
+      "nome": "Batata Yacon",
+      "motivo": "",
+      "desde": "2026-12-21T13:23:58.830Z"
+    },
+    {
+      "pk": "peso:2281",
+      "tipo": "peso",
+      "codigo": "2281",
+      "nome": "Caju",
+      "motivo": "",
+      "desde": "2026-12-21T13:24:04.692Z"
+    },
+    {
+      "pk": "peso:4014",
+      "tipo": "peso",
+      "codigo": "4014",
+      "nome": "Caqui Chocolate",
+      "motivo": "",
+      "desde": "2026-12-21T13:24:07.260Z"
+    },
+    {
+      "pk": "peso:3466",
+      "tipo": "peso",
+      "codigo": "3466",
+      "nome": "Caqui Fuyu",
+      "motivo": "",
+      "desde": "2026-12-21T13:24:09.171Z"
+    },
+    {
+      "pk": "peso:3465",
+      "tipo": "peso",
+      "codigo": "3465",
+      "nome": "Caqui Quiombo/chocolate",
+      "motivo": "",
+      "desde": "2026-12-21T13:24:11.350Z"
+    },
+    {
+      "pk": "peso:3464",
+      "tipo": "peso",
+      "codigo": "3464",
+      "nome": "Caqui Rama Forte",
+      "motivo": "",
+      "desde": "2026-12-21T13:24:13.559Z"
+    },
+    {
+      "pk": "peso:57",
+      "tipo": "peso",
+      "codigo": "57",
+      "nome": "Cará",
+      "motivo": "",
+      "desde": "2026-12-21T13:24:16.661Z"
+    },
+    {
+      "pk": "peso:2282",
+      "tipo": "peso",
+      "codigo": "2282",
+      "nome": "Carambola",
+      "motivo": "",
+      "desde": "2026-12-21T13:24:21.476Z"
+    },
+    {
+      "pk": "peso:1077",
+      "tipo": "peso",
+      "codigo": "1077",
+      "nome": "Goiaba Branca",
+      "motivo": "",
+      "desde": "2026-12-21T13:24:40.835Z"
+    },
+    {
+      "pk": "peso:6480",
+      "tipo": "peso",
+      "codigo": "6480",
+      "nome": "Grapefruit",
+      "motivo": "",
+      "desde": "2026-12-21T13:24:45.434Z"
+    },
+    {
+      "pk": "peso:3467",
+      "tipo": "peso",
+      "codigo": "3467",
+      "nome": "Graviola",
+      "motivo": "",
+      "desde": "2026-12-21T13:24:47.664Z"
+    },
+    {
+      "pk": "peso:8581",
+      "tipo": "peso",
+      "codigo": "8581",
+      "nome": "Jabuticaba",
+      "motivo": "",
+      "desde": "2026-12-21T13:24:53.364Z"
+    },
+    {
+      "pk": "peso:3375",
+      "tipo": "peso",
+      "codigo": "3375",
+      "nome": "Laranja Bahia",
+      "motivo": "",
+      "desde": "2026-12-21T13:25:03.569Z"
+    },
+    {
+      "pk": "peso:1285",
+      "tipo": "peso",
+      "codigo": "1285",
+      "nome": "Laranja Lima",
+      "motivo": "",
+      "desde": "2026-12-21T13:25:05.393Z"
+    },
+    {
+      "pk": "peso:3450",
+      "tipo": "peso",
+      "codigo": "3450",
+      "nome": "Laranja Lima Persia",
+      "motivo": "",
+      "desde": "2026-12-21T13:25:07.889Z"
+    },
+    {
+      "pk": "peso:1361",
+      "tipo": "peso",
+      "codigo": "1361",
+      "nome": "Laranja Seleta",
+      "motivo": "",
+      "desde": "2026-12-21T13:25:13.117Z"
+    },
+    {
+      "pk": "peso:569",
+      "tipo": "peso",
+      "codigo": "569",
+      "nome": "Limão Galego",
+      "motivo": "",
+      "desde": "2026-12-21T13:25:15.868Z"
+    },
+    {
+      "pk": "peso:3452",
+      "tipo": "peso",
+      "codigo": "3452",
+      "nome": "Maçã Golden",
+      "motivo": "",
+      "desde": "2026-12-21T13:25:21.181Z"
+    },
+    {
+      "pk": "peso:4497",
+      "tipo": "peso",
+      "codigo": "4497",
+      "nome": "Maçã Importada",
+      "motivo": "",
+      "desde": "2026-12-21T13:25:27.103Z"
+    },
+    {
+      "pk": "peso:874",
+      "tipo": "peso",
+      "codigo": "874",
+      "nome": "Maçã Red Argentina",
+      "motivo": "",
+      "desde": "2026-12-21T13:25:37.743Z"
+    },
+    {
+      "pk": "peso:3453",
+      "tipo": "peso",
+      "codigo": "3453",
+      "nome": "Manga Bourbon",
+      "motivo": "",
+      "desde": "2026-12-21T13:25:55.525Z"
+    },
+    {
+      "pk": "peso:2291",
+      "tipo": "peso",
+      "codigo": "2291",
+      "nome": "Manga Coite",
+      "motivo": "",
+      "desde": "2026-12-21T13:25:57.757Z"
+    },
+    {
+      "pk": "peso:3455",
+      "tipo": "peso",
+      "codigo": "3455",
+      "nome": "Manga Haden",
+      "motivo": "",
+      "desde": "2026-12-21T13:26:01.776Z"
+    },
+    {
+      "pk": "peso:82",
+      "tipo": "peso",
+      "codigo": "82",
+      "nome": "Manga Keity",
+      "motivo": "",
+      "desde": "2026-12-21T13:26:03.310Z"
+    },
+    {
+      "pk": "peso:3454",
+      "tipo": "peso",
+      "codigo": "3454",
+      "nome": "Manga Rosa",
+      "motivo": "",
+      "desde": "2026-12-21T13:26:06.106Z"
+    },
+    {
+      "pk": "peso:6673",
+      "tipo": "peso",
+      "codigo": "6673",
+      "nome": "Maracujá Doce",
+      "motivo": "",
+      "desde": "2026-12-21T13:26:10.388Z"
+    },
+    {
+      "pk": "peso:11882",
+      "tipo": "peso",
+      "codigo": "11882",
+      "nome": "Melancia Pingo Doce",
+      "motivo": "",
+      "desde": "2026-12-21T13:26:16.170Z"
+    },
+    {
+      "pk": "peso:9705",
+      "tipo": "peso",
+      "codigo": "9705",
+      "nome": "Melão Cantaloupe",
+      "motivo": "",
+      "desde": "2026-12-21T13:26:24.728Z"
+    },
+    {
+      "pk": "peso:7225",
+      "tipo": "peso",
+      "codigo": "7225",
+      "nome": "Mexerica Cravo",
+      "motivo": "",
+      "desde": "2026-12-21T13:26:45.291Z"
+    },
+    {
+      "pk": "peso:11306",
+      "tipo": "peso",
+      "codigo": "11306",
+      "nome": "Mexerica Importada",
+      "motivo": "",
+      "desde": "2026-12-21T13:26:51.529Z"
+    },
+    {
+      "pk": "peso:1111",
+      "tipo": "peso",
+      "codigo": "1111",
+      "nome": "Nectarina Importada",
+      "motivo": "",
+      "desde": "2026-12-21T13:26:59.722Z"
+    },
+    {
+      "pk": "peso:72",
+      "tipo": "peso",
+      "codigo": "72",
+      "nome": "Pepino Caipira",
+      "motivo": "",
+      "desde": "2026-12-21T13:27:06.239Z"
+    },
+    {
+      "pk": "peso:10437",
+      "tipo": "peso",
+      "codigo": "10437",
+      "nome": "Pera Asiática",
+      "motivo": "",
+      "desde": "2026-12-21T13:27:13.904Z"
+    },
+    {
+      "pk": "peso:4280",
+      "tipo": "peso",
+      "codigo": "4280",
+      "nome": "Pera Importada Danjou",
+      "motivo": "",
+      "desde": "2026-12-21T13:27:16.048Z"
+    },
+    {
+      "pk": "peso:5004",
+      "tipo": "peso",
+      "codigo": "5004",
+      "nome": "Pera Red",
+      "motivo": "",
+      "desde": "2026-12-21T13:27:20.791Z"
+    },
+    {
+      "pk": "peso:1112",
+      "tipo": "peso",
+      "codigo": "1112",
+      "nome": "Pêssego Importado",
+      "motivo": "",
+      "desde": "2026-12-21T13:27:26.502Z"
+    },
+    {
+      "pk": "peso:7228",
+      "tipo": "peso",
+      "codigo": "7228",
+      "nome": "Pinha",
+      "motivo": "",
+      "desde": "2026-12-21T13:27:43.459Z"
+    },
+    {
+      "pk": "peso:6345",
+      "tipo": "peso",
+      "codigo": "6345",
+      "nome": "Pitaya",
+      "motivo": "",
+      "desde": "2026-12-21T13:27:47.252Z"
+    },
+    {
+      "pk": "peso:10285",
+      "tipo": "peso",
+      "codigo": "10285",
+      "nome": "Tomate Holandês",
+      "motivo": "",
+      "desde": "2026-12-21T13:28:04.392Z"
+    },
+    {
+      "pk": "peso:399",
+      "tipo": "peso",
+      "codigo": "399",
+      "nome": "Tomate Rasteiro",
+      "motivo": "",
+      "desde": "2026-12-21T13:28:07.391Z"
+    },
+    {
+      "pk": "peso:4298",
+      "tipo": "peso",
+      "codigo": "4298",
+      "nome": "Uva Italia",
+      "motivo": "",
+      "desde": "2026-12-21T13:28:16.978Z"
+    },
+    {
+      "pk": "peso:9815",
+      "tipo": "peso",
+      "codigo": "9815",
+      "nome": "Uva Italia Hortmix Emb",
+      "motivo": "",
+      "desde": "2026-12-21T13:28:19.778Z"
+    },
+    {
+      "pk": "peso:681",
+      "tipo": "peso",
+      "codigo": "681",
+      "nome": "Uva Red Globe Nacional",
+      "motivo": "",
+      "desde": "2026-12-21T13:28:22.801Z"
+    },
+    {
+      "pk": "peso:682",
+      "tipo": "peso",
+      "codigo": "682",
+      "nome": "Uva Rosada",
+      "motivo": "",
+      "desde": "2026-12-21T13:28:24.499Z"
+    },
+    {
+      "pk": "peso:1754",
+      "tipo": "peso",
+      "codigo": "1754",
+      "nome": "Uva Rubi",
+      "motivo": "",
+      "desde": "2026-12-21T13:28:26.445Z"
+    },
+    {
+      "pk": "peso:8532",
+      "tipo": "peso",
+      "codigo": "8532",
+      "nome": "Uva Thompson Importada",
+      "motivo": "",
+      "desde": "2026-12-21T13:28:29.910Z"
+    },
+    {
+      "pk": "peso:683",
+      "tipo": "peso",
+      "codigo": "683",
+      "nome": "Uva Thompson Nacional",
+      "motivo": "",
+      "desde": "2026-12-21T13:28:32.869Z"
+    },
+    {
+      "pk": "peso:6381",
+      "tipo": "peso",
+      "codigo": "6381",
+      "nome": "Uva Vitoria",
+      "motivo": "",
+      "desde": "2026-12-21T13:28:37.646Z"
+    },
+    {
+      "pk": "peso:1409",
+      "tipo": "peso",
+      "codigo": "1409",
+      "nome": "Vagem Manteiga",
+      "motivo": "",
+      "desde": "2026-12-21T13:28:44.009Z"
+    }
+  ]
 }

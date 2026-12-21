@@ -1,6 +1,6 @@
 {
-  "versao": 4,
-  "atualizadoEm": "2026-12-21T01:39:49.078-03:00",
+  "versao": 5,
+  "atualizadoEm": "2026-12-21T10:34:33-03:00",
   "categorias": [
     "Açougue",
     "Bebidas",
@@ -12,6 +12,7 @@
     "Limpeza",
     "Pesáveis",
     "Sacolas",
+    "Temperos",
     "Utilidades"
   ],
   "itens": [
@@ -275,7 +276,7 @@
       "nome": "Kitano Lemon Pepper - Passar como Chimichurry",
       "nomeSistema": "CHIMICHURRY KITANO",
       "variante": "",
-      "categoria": "Congelados",
+      "categoria": "Temperos",
       "tipo": "ean",
       "codigo": "7891095026494",
       "apelidos": "Lemon Pepper Kitano",
