@@ -120,13 +120,14 @@ textarea{min-height:70px;resize:vertical}
   <div class="bar" id="barraBusca">
     <input type="search" id="busca" placeholder="Pesquisar: chinelo 41, bacon, uva…" aria-label="Pesquisar" autocomplete="off">
     <div class="seg" role="group" aria-label="Visão">
-      <button id="vAtivo" aria-pressed="true">Ativos</button>
+      <button id="vAtivo" aria-pressed="true">Filtrado</button>
       <button id="vRevisar" aria-pressed="false">À revisar</button>
       <button id="vConflitos" aria-pressed="false">Conflitos</button>
       <button id="vPrateleira" aria-pressed="false">Fora da prateleira</button>
       <button id="vGrupos" aria-pressed="false">Grupos</button>
       <button id="vLixo" aria-pressed="false">Lixeira</button>
     </div>
+    <button id="categoriasBtn">Categorias</button>
     <select id="ordenacao" aria-label="Ordenação da lista">
       <option value="uso">Recentes primeiro</option>
       <option value="az">Ordem alfabética (A–Z)</option>
@@ -155,6 +156,16 @@ textarea{min-height:70px;resize:vertical}
   <div id="grupoBlocos"></div>
   <button id="voltarGrupo">← Voltar</button>
 </div>
+
+<dialog id="dlgCategorias">
+  <h2 style="margin:0 0 4px;font-size:1.1rem">Categorias na lista inicial</h2>
+  <p class="meta" style="margin:0">Desmarque o que não quer ver ao abrir (ex.: Hortifruti). A busca continua procurando em tudo, e categoria nova entra marcada.</p>
+  <div id="categoriasLista"></div>
+  <div class="acts" style="justify-content:flex-end">
+    <button id="categoriasTodas">Marcar todas</button>
+    <button id="categoriasFechar" class="primary">Pronto</button>
+  </div>
+</dialog>
 
 <dialog id="dlgGrupo">
   <h2 style="margin:0 0 4px;font-size:1.1rem">Editar grupo</h2>
@@ -514,7 +525,8 @@ function estadoDeSalvo(salvo) {
     ordenacao: 'uso',
     grupos: [],
     foraCentral: { versao: 0, atualizadoEm: null, itens: [] },
-    prateleiraLocais: {}
+    prateleiraLocais: {},
+    categoriasOcultas: []
   };
   if (!salvo || typeof salvo !== 'object') return estado;
   if (salvo.central && Array.isArray(salvo.central.itens)) estado.central = salvo.central;
@@ -527,6 +539,8 @@ function estadoDeSalvo(salvo) {
   if (salvo.foraCentral && Array.isArray(salvo.foraCentral.itens)) estado.foraCentral = salvo.foraCentral;
   estado.prateleiraLocais = salvo.prateleiraLocais && typeof salvo.prateleiraLocais === 'object'
     ? salvo.prateleiraLocais : {};
+  estado.categoriasOcultas = Array.isArray(salvo.categoriasOcultas)
+    ? salvo.categoriasOcultas.filter(c => typeof c === 'string') : [];
   return estado;
 }
 // [nucleo-fim]
@@ -603,6 +617,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const fmt = iso => iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const CHAVE_ESTADO = 'bipou-v1-estado';
+const VERSAO_APP = 7;
 
 let estado = estadoDeSalvo(null);
 let view = 'ativo'; // ativo | revisar | prateleira | conflitos | grupos | lixo
@@ -654,7 +669,7 @@ function atualizarRodape() {
   const c = estado.central;
   const pendentes = visaoAtual().filter(i => i.revisar).length;
   $('rodape').textContent =
-    'Lista central v' + (c.versao || 0) + ' · ' + c.itens.length + ' item(ns)' +
+    'Bipou v' + VERSAO_APP + ' · Lista central v' + (c.versao || 0) + ' · ' + c.itens.length + ' item(ns)' +
     (c.atualizadoEm ? ' · atualizada em ' + fmt(c.atualizadoEm) : ' · ainda não baixada') +
     ' · ' + estadoRede +
     (ultimaAtualizacao ? ' · conferida às ' + ultimaAtualizacao : '') +
@@ -687,6 +702,9 @@ function render() {
   $('vGrupos').textContent = 'Grupos (' + estado.grupos.length + ')';
   $('vLixo').setAttribute('aria-pressed', view === 'lixo');
   $('ordenacao').value = estado.ordenacao;
+  $('categoriasBtn').textContent = estado.categoriasOcultas.length
+    ? 'Categorias (' + estado.categoriasOcultas.length + ' oculta(s))' : 'Categorias';
+  $('categoriasBtn').hidden = view === 'grupos';
   $('busca').hidden = view === 'grupos';
   $('ordenacao').hidden = view === 'grupos';
   atualizarRodape();
@@ -702,11 +720,17 @@ function render() {
   else if (view === 'revisar') base = visao.filter(i => i.revisar);
   else base = visao;
   base = base.filter(i => corresponde(i, termos));
+  // Filtro de categorias limpa só a lista inicial (Filtrado, sem busca, em
+  // Todas). As abas continuam visíveis: tocar numa categoria oculta entra
+  // nela normalmente, e a busca procura em tudo.
+  const baseAbas = base;
+  if (view === 'ativo' && !termos.length && cat === '*' && estado.categoriasOcultas.length)
+    base = base.filter(i => !estado.categoriasOcultas.some(c => norm(c) === norm(i.categoria)));
 
-  const cats = [...new Set(base.map(i => i.categoria).filter(Boolean))];
+  const cats = [...new Set(baseAbas.map(i => i.categoria).filter(Boolean))];
   if (cat !== '*' && !cats.includes(cat)) cat = '*';
   $('tabs').innerHTML = [['*', 'Todas', base.length],
-    ...cats.map(c => [c, c, base.filter(i => i.categoria === c).length])]
+    ...cats.map(c => [c, c, baseAbas.filter(i => i.categoria === c).length])]
     .map(([v, nome, n]) =>
       `<button role="tab" data-cat="${esc(v)}" aria-selected="${v === cat}">${esc(nome)}<small>${n}</small></button>`).join('');
 
@@ -1209,6 +1233,26 @@ $('lista').addEventListener('click', e => {
   }
   salvarEstado(); render();
 });
+function abrirCategorias() {
+  $('categoriasLista').innerHTML = categoriasTodas().map(c =>
+    '<label style="display:flex;gap:10px;align-items:center;padding:8px 2px">' +
+    '<input type="checkbox" data-categoria="' + esc(c) + '"' +
+    (estado.categoriasOcultas.some(o => norm(o) === norm(c)) ? '' : ' checked') +
+    ' style="width:22px;height:22px"> <span>' + esc(c) + '</span></label>').join('');
+  $('dlgCategorias').showModal();
+}
+$('categoriasBtn').onclick = abrirCategorias;
+$('categoriasLista').addEventListener('change', e => {
+  const caixa = e.target.closest('input[data-categoria]'); if (!caixa) return;
+  const nome = caixa.dataset.categoria;
+  estado.categoriasOcultas = estado.categoriasOcultas.filter(c => norm(c) !== norm(nome));
+  if (!caixa.checked) estado.categoriasOcultas.push(nome);
+  salvarEstado(); render();
+});
+$('categoriasTodas').onclick = () => {
+  estado.categoriasOcultas = []; salvarEstado(); abrirCategorias(); render();
+};
+$('categoriasFechar').onclick = () => $('dlgCategorias').close();
 $('tabs').addEventListener('click', e => {
   const b = e.target.closest('button[data-cat]'); if (!b) return;
   cat = b.dataset.cat; render();
