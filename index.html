@@ -123,6 +123,7 @@ textarea{min-height:70px;resize:vertical}
       <button id="vAtivo" aria-pressed="true">Ativos</button>
       <button id="vRevisar" aria-pressed="false">À revisar</button>
       <button id="vConflitos" aria-pressed="false">Conflitos</button>
+      <button id="vPrateleira" aria-pressed="false">Fora da prateleira</button>
       <button id="vGrupos" aria-pressed="false">Grupos</button>
       <button id="vLixo" aria-pressed="false">Lixeira</button>
     </div>
@@ -317,20 +318,86 @@ function reconciliar(centralItens, locais, agora) {
 
 // Visão da busca: central somente leitura + locais ativos. Local com a mesma
 // PK esconde o central (prevalece, sinalizado se estiver em conflito).
-function montarVisao(centralItens, locais, conflitos) {
+function montarVisao(centralItens, locais, conflitos, foraPks) {
   const pksConflito = new Set((conflitos || []).map(c => c.pk));
   const locaisAtivos = (locais || []).filter(i => i.status === 'ativo');
   const pksLocais = new Set(locaisAtivos.map(pk));
   const visao = [];
   for (const item of centralItens || []) {
     if ((item.status || 'ativo') !== 'ativo') continue;
+    if (foraPks && foraPks.has(pk(item))) continue;
     if (pksLocais.has(pk(item))) continue;
     visao.push(Object.assign({}, item, { origem: 'central', conflito: false }));
   }
   for (const item of locaisAtivos) {
+    if (foraPks && foraPks.has(pk(item))) continue;
     visao.push(Object.assign({}, item, { origem: 'local', conflito: pksConflito.has(pk(item)) }));
   }
   return visao;
+}
+
+// Lista avulsa "fora da prateleira" (inativos.json): só PKs revogadas,
+// separada da lista de produtos. Fiscal marca no aparelho, exporta a
+// listinha e o curador publica só esse arquivo pequeno.
+function validarForaPrateleira(dados) {
+  if (!dados || typeof dados !== 'object' || !Array.isArray(dados.itens))
+    return { ok: false, erro: 'formato inesperado na lista fora da prateleira' };
+  const itens = [];
+  const vistos = new Set();
+  for (const item of dados.itens) {
+    const tipo = item && item.tipo;
+    const codigo = codigoNormalizado(item || {});
+    if ((tipo !== 'ean' && tipo !== 'peso') || !codigo)
+      return { ok: false, erro: 'item fora da prateleira sem tipo/código válido' };
+    const k = tipo + ':' + codigo;
+    if (vistos.has(k)) continue;
+    vistos.add(k);
+    itens.push({ pk: k, tipo, codigo, nome: String(item.nome || '').trim(),
+      motivo: String(item.motivo || '').trim(), desde: item.desde || null });
+  }
+  return { ok: true, lista: { versao: Number(dados.versao) || 0,
+    atualizadoEm: dados.atualizadoEm || null, itens } };
+}
+function pksForaPrateleira(listaCentral, alteracoesLocais) {
+  const fora = new Set(((listaCentral && listaCentral.itens) || []).map(i => i.pk));
+  for (const [k, alt] of Object.entries(alteracoesLocais || {})) {
+    if (alt && alt.acao === 'fora') fora.add(k);
+    if (alt && alt.acao === 'volta') fora.delete(k);
+  }
+  return fora;
+}
+function reconciliarPrateleira(listaCentral, alteracoesLocais) {
+  const central = new Set(((listaCentral && listaCentral.itens) || []).map(i => i.pk));
+  const restantes = {};
+  let absorvidas = 0;
+  for (const [k, alt] of Object.entries(alteracoesLocais || {})) {
+    const absorvida = (alt.acao === 'fora' && central.has(k)) ||
+                      (alt.acao === 'volta' && !central.has(k));
+    if (absorvida) absorvidas++;
+    else restantes[k] = alt;
+  }
+  return { alteracoes: restantes, absorvidas };
+}
+function montarForaPrateleira(centralItens, locais, listaCentral, alteracoesLocais) {
+  const fora = pksForaPrateleira(listaCentral, alteracoesLocais);
+  const porPk = new Map();
+  for (const item of centralItens || [])
+    if ((item.status || 'ativo') === 'ativo') porPk.set(pk(item), Object.assign({}, item, { origem: 'central', conflito: false }));
+  for (const item of locais || [])
+    if (item.status === 'ativo') porPk.set(pk(item), Object.assign({}, item, { origem: 'local', conflito: false }));
+  const infoCentral = new Map(((listaCentral && listaCentral.itens) || []).map(i => [i.pk, i]));
+  return [...fora].map(k => {
+    const item = porPk.get(k);
+    const alt = (alteracoesLocais || {})[k];
+    const info = infoCentral.get(k);
+    if (item) return Object.assign({}, item, { foraFonte: alt ? 'local' : 'central',
+      foraMotivo: (alt && alt.motivo) || (info && info.motivo) || '' });
+    const [tipo, codigo] = [k.split(':')[0], k.split(':').slice(1).join(':')];
+    return { nome: (alt && alt.nome) || (info && info.nome) || k, nomeSistema: '', variante: '',
+      categoria: '', tipo, codigo, apelidos: '', obs: '', revisar: false,
+      origem: alt ? 'local' : 'central', conflito: false,
+      foraFonte: alt ? 'local' : 'central', foraMotivo: (alt && alt.motivo) || (info && info.motivo) || '' };
+  });
 }
 
 function itemExportavel(item) {
@@ -350,12 +417,13 @@ function itemExportavel(item) {
     alterado: item.alterado || null
   };
 }
-function montarExportacao(locais, versaoCentral, agora) {
+function montarExportacao(locais, versaoCentral, agora, prateleira) {
   return {
     tipo: 'bipou-contribuicao',
     exportadoEm: agora,
     versaoCentralBase: versaoCentral || 0,
-    itens: (locais || []).map(itemExportavel)
+    itens: (locais || []).map(itemExportavel),
+    prateleira: prateleira || { versaoBase: 0, alteracoes: [] }
   };
 }
 // Grupos são preferência local do aparelho: id, nome e a última escolha de
@@ -418,6 +486,8 @@ function migrarPkGuardada(estadoAlvo, pkAntiga, pkNova) {
       return pkNova;
     });
   }
+  const prat = estadoAlvo.prateleiraLocais || (estadoAlvo.prateleiraLocais = {});
+  if (prat[pkAntiga] && !prat[pkNova]) { prat[pkNova] = prat[pkAntiga]; delete prat[pkAntiga]; migradas++; }
   const uso = estadoAlvo.uso || (estadoAlvo.uso = {});
   const antigo = uso[pkAntiga];
   if (antigo) {
@@ -442,7 +512,9 @@ function estadoDeSalvo(salvo) {
     uso: {},
     conflitos: [],
     ordenacao: 'uso',
-    grupos: []
+    grupos: [],
+    foraCentral: { versao: 0, atualizadoEm: null, itens: [] },
+    prateleiraLocais: {}
   };
   if (!salvo || typeof salvo !== 'object') return estado;
   if (salvo.central && Array.isArray(salvo.central.itens)) estado.central = salvo.central;
@@ -452,6 +524,9 @@ function estadoDeSalvo(salvo) {
   estado.conflitos = Array.isArray(salvo.conflitos) ? salvo.conflitos : [];
   estado.ordenacao = salvo.ordenacao === 'az' ? 'az' : 'uso';
   estado.grupos = normalizarGrupos(salvo.grupos);
+  if (salvo.foraCentral && Array.isArray(salvo.foraCentral.itens)) estado.foraCentral = salvo.foraCentral;
+  estado.prateleiraLocais = salvo.prateleiraLocais && typeof salvo.prateleiraLocais === 'object'
+    ? salvo.prateleiraLocais : {};
   return estado;
 }
 // [nucleo-fim]
@@ -530,7 +605,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const CHAVE_ESTADO = 'bipou-v1-estado';
 
 let estado = estadoDeSalvo(null);
-let view = 'ativo'; // ativo | revisar | conflitos | grupos | lixo
+let view = 'ativo'; // ativo | revisar | prateleira | conflitos | grupos | lixo
 let cat = '*', q = '';
 let editando = null; // { origem: 'novo'|'local'|'central', id?, pkOriginal? }
 let editandoGrupoId = null;
@@ -566,7 +641,9 @@ function categoriasTodas() {
   }
   return nomes.length ? nomes : ['Geral'];
 }
-function visaoAtual() { return montarVisao(estado.central.itens, estado.locais, estado.conflitos); }
+function foraAtual() { return pksForaPrateleira(estado.foraCentral, estado.prateleiraLocais); }
+function visaoAtual() { return montarVisao(estado.central.itens, estado.locais, estado.conflitos, foraAtual()); }
+function foraListaAtual() { return montarForaPrateleira(estado.central.itens, estado.locais, estado.foraCentral, estado.prateleiraLocais); }
 function corresponde(item, termos) {
   const texto = norm([item.nome, item.nomeSistema, item.variante, item.categoria,
                       item.apelidos, item.codigo, codigoDigitar(item)].join(' '));
@@ -583,6 +660,7 @@ function atualizarRodape() {
     (ultimaAtualizacao ? ' · conferida às ' + ultimaAtualizacao : '') +
     ' · ' + estado.locais.filter(i => i.status === 'ativo').length + ' local(is)' +
     (pendentes ? ' · ' + pendentes + ' à revisar' : '') +
+    (foraAtual().size ? ' · ' + foraAtual().size + ' fora da prateleira' : '') +
     (estado.conflitos.length ? ' · ' + estado.conflitos.length + ' conflito(s) na fila' : '') +
     (estado.grupos.length ? ' · ' + estado.grupos.length + ' grupo(s) neste aparelho' : '');
 }
@@ -601,6 +679,8 @@ function render() {
   $('vAtivo').setAttribute('aria-pressed', view === 'ativo');
   $('vRevisar').setAttribute('aria-pressed', view === 'revisar');
   $('vRevisar').textContent = 'À revisar (' + pendentes + ')';
+  $('vPrateleira').setAttribute('aria-pressed', view === 'prateleira');
+  $('vPrateleira').textContent = 'Fora da prateleira (' + foraListaAtual().length + ')';
   $('vConflitos').setAttribute('aria-pressed', view === 'conflitos');
   $('vConflitos').textContent = 'Conflitos (' + estado.conflitos.length + ')';
   $('vGrupos').setAttribute('aria-pressed', view === 'grupos');
@@ -618,6 +698,7 @@ function render() {
   let base;
   if (view === 'lixo') base = estado.locais.filter(i => i.status === 'obsoleto')
     .map(i => Object.assign({}, i, { origem: 'local', conflito: false }));
+  else if (view === 'prateleira') base = foraListaAtual();
   else if (view === 'revisar') base = visao.filter(i => i.revisar);
   else base = visao;
   base = base.filter(i => corresponde(i, termos));
@@ -645,6 +726,7 @@ function render() {
     $('lista').innerHTML = `<div class="empty">${termos.length ? 'Nada encontrado para essa pesquisa.' :
       view === 'revisar' ? 'Nada à revisar. Fila limpa.' :
       view === 'lixo' ? 'A lixeira está vazia.' :
+      view === 'prateleira' ? 'Nada fora da prateleira. Use “Tirar da prateleira” num produto que não tem hoje na loja.' :
       'Nenhum produto aqui ainda. Use “Novo produto” para cadastrar o primeiro caso.'}</div>`;
     return;
   }
@@ -663,6 +745,7 @@ function render() {
           <span class="tag">${i.origem === 'central' ? 'CENTRAL' : 'LOCAL'}</span>
           ${i.revisar ? '<span class="tag revisar">À REVISAR</span>' : ''}
           ${i.conflito ? '<span class="tag conflito">CONFLITO</span>' : ''}
+          ${view === 'prateleira' ? '<span class="tag conflito">FORA DA PRATELEIRA</span>' : ''}
           <span class="meta">${i.tipo === 'peso' ? 'código ' + esc(codigoDigitar(i)) : esc(soDigitos(i.codigo))}</span>
         </span>
       </button>
@@ -672,6 +755,9 @@ function render() {
       ${view === 'lixo'
         ? `<button data-a="rest" data-id="${esc(i.id)}">Restaurar</button><button data-a="del" data-id="${esc(i.id)}" class="danger">Excluir de vez</button>`
         : `<button data-a="edit" data-pk="${esc(pk(i))}" data-origem="${i.origem}">${i.origem === 'central' ? 'Editar (cria proposta local)' : 'Editar'}</button>` +
+          (view === 'prateleira'
+            ? `<button data-a="volta" data-pk="${esc(pk(i))}">Voltar para a prateleira</button>`
+            : `<button data-a="fora" data-pk="${esc(pk(i))}">Tirar da prateleira</button>`) +
           (i.origem === 'local' ? `<button data-a="lixo" data-id="${esc(i.id)}" class="danger">Mandar para a lixeira</button>` : '')}
       ${i.obs ? `<span class="meta">${esc(i.obs)}</span>` : ''}
     </div>`;
@@ -1096,6 +1182,22 @@ $('lista').addEventListener('click', e => {
     if (a === 'codigo') return abrirCodigo(item);
     return abrirForm(item, item.origem);
   }
+  if (a === 'fora' || a === 'volta') {
+    const k = b.dataset.pk;
+    const item = [...visaoAtual(), ...foraListaAtual()].find(i => pk(i) === k);
+    const centralFora = (estado.foraCentral.itens || []).some(i => i.pk === k);
+    const acao = a === 'fora' ? 'fora' : 'volta';
+    if ((acao === 'fora' && centralFora) || (acao === 'volta' && !centralFora))
+      delete estado.prateleiraLocais[k];
+    else
+      estado.prateleiraLocais[k] = { acao, nome: item ? item.nome : k, motivo: '',
+        alterado: new Date().toISOString() };
+    salvarEstado(); render();
+    setStatus(acao === 'fora'
+      ? '“' + (item ? item.nome : k) + '” fora da prateleira: some da busca e das categorias. Exporte para a listinha ser publicada.'
+      : '“' + (item ? item.nome : k) + '” de volta à prateleira. Exporte para a listinha ser publicada.');
+    return;
+  }
   const local = estado.locais.find(i => i.id === b.dataset.id);
   if (!local) return;
   if (a === 'lixo') { local.status = 'obsoleto'; local.alterado = new Date().toISOString(); }
@@ -1119,6 +1221,7 @@ $('ordenacao').addEventListener('change', e => {
 function trocarView(nova) { view = nova; render(); }
 $('vAtivo').onclick = () => trocarView('ativo');
 $('vRevisar').onclick = () => trocarView('revisar');
+$('vPrateleira').onclick = () => trocarView('prateleira');
 $('vConflitos').onclick = () => trocarView('conflitos');
 $('vGrupos').onclick = () => trocarView('grupos');
 $('vLixo').onclick = () => trocarView('lixo');
@@ -1192,18 +1295,28 @@ async function atualizarCentral(manual) {
     return;
   }
   try {
-    const resposta = await fetch('produtos.json', { cache: 'no-store' });
+    const [resposta, respostaFora] = await Promise.all([
+      fetch('produtos.json', { cache: 'no-store' }),
+      fetch('inativos.json', { cache: 'no-store' })
+    ]);
     if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
+    if (!respostaFora.ok) throw new Error('lista fora da prateleira HTTP ' + respostaFora.status);
     const dados = await resposta.json();
     const validacao = validarCentral(dados);
     if (!validacao.ok) throw new Error(validacao.erro);
     const nova = validacao.central;
+    const validacaoFora = validarForaPrateleira(await respostaFora.json());
+    if (!validacaoFora.ok) throw new Error(validacaoFora.erro);
+    const novaFora = validacaoFora.lista;
     ultimaAtualizacao = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     const atual = estado.central;
     const maisNova = nova.versao > (atual.versao || 0) ||
       (nova.versao === (atual.versao || 0) &&
        String(nova.atualizadoEm || '') > String(atual.atualizadoEm || ''));
-    if (!maisNova && atual.itens.length) {
+    const foraMaisNova = novaFora.versao > (estado.foraCentral.versao || 0) ||
+      (novaFora.versao === (estado.foraCentral.versao || 0) &&
+       String(novaFora.atualizadoEm || '') > String(estado.foraCentral.atualizadoEm || ''));
+    if (!maisNova && !foraMaisNova && atual.itens.length) {
       atualizarRodape();
       if (manual) setStatus('A lista central já está na v' + atual.versao + '. Nada novo por aqui.');
       return;
@@ -1212,6 +1325,8 @@ async function atualizarCentral(manual) {
     estado.central = nova;
     estado.locais = reconciliacao.locais;
     estado.conflitos = reconciliacao.conflitos;
+    estado.foraCentral = novaFora;
+    estado.prateleiraLocais = reconciliarPrateleira(novaFora, estado.prateleiraLocais).alteracoes;
     salvarEstado();
     render();
     if (grupoAbertoId) renderGrupoAberto();
@@ -1240,15 +1355,18 @@ function nomeArquivoExportacao(agora) {
   return 'bipou-alteracoes-' + carimbo + '.json';
 }
 $('exportar').onclick = async () => {
-  if (!estado.locais.length) {
-    setStatus('Nenhuma alteração local para exportar ainda. Cadastre um produto e ele aparece aqui.');
+  const alteracoesPrateleira = Object.entries(estado.prateleiraLocais || {})
+    .map(([k, alt]) => ({ pk: k, acao: alt.acao, nome: alt.nome || '', motivo: alt.motivo || '', alterado: alt.alterado || null }));
+  if (!estado.locais.length && !alteracoesPrateleira.length) {
+    setStatus('Nenhuma alteração local para exportar ainda. Cadastre um produto ou tire um da prateleira e ele aparece aqui.');
     return;
   }
   // Nome e conteúdo nascem uma vez só e vão iguais para compartilhar e baixar.
   const agora = new Date();
   const nomeArquivo = nomeArquivoExportacao(agora);
   const payload = JSON.stringify(
-    montarExportacao(estado.locais, estado.central.versao, agora.toISOString()), null, 2) + '\n';
+    montarExportacao(estado.locais, estado.central.versao, agora.toISOString(),
+      { versaoBase: estado.foraCentral.versao || 0, alteracoes: alteracoesPrateleira }), null, 2) + '\n';
   const arquivo = new File([payload], nomeArquivo, { type: 'application/json' });
   const baixar = () => {
     const a = document.createElement('a');
@@ -1257,7 +1375,7 @@ $('exportar').onclick = async () => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     setStatus('Alterações exportadas como ' + nomeArquivo + ' (' + estado.locais.length +
-      ' item(ns) local(is), incluindo os À revisar marcados).');
+      ' item(ns) local(is) e ' + alteracoesPrateleira.length + ' alteração(ões) de prateleira).');
   };
   if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
     try {

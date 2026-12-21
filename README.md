@@ -42,6 +42,12 @@ com a etiqueta: a sequência é **peso → X → escanear**.
   Editar um produto trocando o código (ex.: corrigir um GTIN provisório)
   migra as escolhas dos grupos e o favorito/usos para o código novo.
   A tela do grupo não mantém a tela ligada (bateria); a individual mantém.
+- **Fora da prateleira:** lista avulsa central em `inativos.json`, só com as
+  PKs de produtos temporariamente sem estoque (ex.: hoje só tem ameixa
+  nacional). O item some da busca, das categorias e dos grupos, mas fica
+  guardado na aba **Fora da prateleira** para voltar quando houver estoque.
+  Marcar no aparelho gera alteração local exportável; o curador publica só
+  esse arquivo pequeno, sem tocar na lista de produtos.
 - **Exportar alterações** gera um JSON datado com os itens locais
   (incluindo os à revisar, marcados), pelo compartilhar do Android quando
   disponível, com download como reserva. A curadoria e o merge na lista
@@ -53,6 +59,7 @@ com a etiqueta: a sequência é **peso → X → escanear**.
 |---|---|
 | `index.html` | O app inteiro (HTML/CSS/JavaScript, sem biblioteca externa). |
 | `produtos.json` | Lista central curada, só com itens reais; provisórios vão marcados À revisar. |
+| `inativos.json` | Lista avulsa fora da prateleira: só PKs temporariamente sem estoque. |
 | `manifest.webmanifest` | Manifesto do PWA instalável. |
 | `service-worker.js` | Cache versionado, network-first com fallback offline. |
 | `icons/` | Ícones do app (SVG + PNG 192/512 + maskable). |
