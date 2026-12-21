@@ -9,6 +9,13 @@ para o scanner de mão ler direto da tela. Produto pesável mostra o código
 interno enorme em Code 128, com o nome do sistema em destaque para conferir
 com a etiqueta: a sequência é **peso → X → escanear**.
 
+## Usar e ajuda
+
+- **App:** https://badwolf3001.github.io/bipou/
+- **Ajuda:** botão **Ajuda** no topo do app, com instalação no Android/iPhone,
+  uso no caixa, Filtrado/Categorias, Fora da prateleira, selo À REVISAR,
+  cadastro rápido, exportar alterações, Grupos e atualização da lista.
+
 ## Como funciona
 
 - **PWA offline-first**, HTML/CSS/JavaScript sem biblioteca externa.
