@@ -1,0 +1,17 @@
+{
+  "versao": 1,
+  "atualizadoEm": "2026-12-21T15:11:58.027Z",
+  "modulo": {
+    "iv": "e1JeWZkSYRkYkldO",
+    "dados": "sO/Xx9foteLHeXvT5tILa+2WQOUNB4CEVunzVZqTBx63kdRr/1Sz86LO3O+wc0pn6yInaR8qDWLkWDTop0rytQhbOq7FcwLxr9F+0GFc9BzBgK3KuZEt4W/c68Noq0vdkno2fWVy1k/DmoU33Vywsx9cNRt2w9u0BOw5CRhmfYqBEqTtPBZ4uLLn5advyhWDpVuDyKyQbzNqv3VCwV2skkBISPGelGdX6xC0xOzOcoGRyURdgcy0ssXc2y7wc1aarTV3joAGgY3oGrRmqqoFXbMNH98EZHzj4a5E2X05wHrCp/vAh+nZMDeCFo9zGLR3wxx8uxWuXHn5lKAShSrUMQ38CB0qAuUJQmrynRKROK5tcBFYn3Q5s8amFJ5GVFsNzZU98wiBtogh6GIAkBC35NNVCVUnNwNjevFkXZWjZzGkrhmrMFsMr/MaOFJi+1zVYlF4xLPrGjQDqAuPN2jTACcntbfP8TuBIHShHPygqq06/xIg4pbvULVASLvj7p+0Zb9iJOVMcDx0yvEry3Ua0/hIrSaeKKAROXfovJyTaz/ddghf/bQdB/IwWoNfUvYAhnU0aVlIMOZYIbm6xQT4VYo8qQdtIDSv4gGqJu4kxKdg6CRB9JFu/fQ0fU7Uh3UdSybolUTb+j6AiqAdY/uPeyoz2KQ94/3jtXwYgBOkkTN02AKZ3gSikmncGh86QoZqmomSkTVzb3t3HDJiBrOSVjUTtd+nA6K2HwNN8G23Krg4j+ZvZfHupnIRFxpkdNxK1pZFRkaIPgA6O0yPaaAMkTczR47euSKGLD7BLJAHJEoQV8ZvUsvKhFiM+qWwqDvB9OF/3lMFQYoBg/tI0Y3W18EaHb3+sLhT8lJ4Hs6DxPlOddDa+OdhJYJJ3vtbhtkTE7L2gY83Wyy1T+SAlfyR4A=="
+  },
+  "registro": [
+    {
+      "nome": "Roni",
+      "remota": "cf47988a7396e8294cb142ca1a02dbacab227350d203cf7313d1dcbb11e93c32",
+      "salt": "UP8ye0Xiga7o/fKQYfChYw==",
+      "iv": "14NaO0FZ5xoHAuoq",
+      "chaveEmbrulhada": "+KoRY87oZ2Jxr1yqj5ozgipVAt6OoEYtAsrDfTC0ltLIom2d83xk374oOSRcRK/s"
+    }
+  ]
+}

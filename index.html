@@ -114,6 +114,7 @@ textarea{min-height:70px;resize:vertical}
   <button id="abrirGrupos">Grupos</button>
   <button id="atualizar">Atualizar lista</button>
   <button id="exportar">Exportar alterações</button>
+  <button id="etiquetaBtn" hidden>Etiqueta</button>
   <button id="ajudaBtn">Ajuda</button>
   <button id="instalar" hidden>Instalar app</button>
 </header>
@@ -197,11 +198,29 @@ textarea{min-height:70px;resize:vertical}
 <p>Em <strong>Grupos</strong> você monta uma tela com dois produtos para bipar um atrás do outro — por exemplo, as sacolas. A última escolha de cada espaço fica guardada.</p>
 
 <h2>Atualizar a lista</h2>
-<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v8 · Lista central v6</code>.</p>
+<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v9 · Lista central v6</code>.</p>
 
 <p class="aviso">Travou em alguma coisa? Anota o produto e o código e fala com o Roni — é ele quem cuida da lista central.</p>
+  <p><button id="importarChaveBtn">Tenho um arquivo-chave de fiscal</button>
+</p>
+  <input type="file" id="arquivoChave" accept=".json,application/json" hidden>
   <div class="acts" style="justify-content:flex-end">
     <button id="ajudaFechar" class="primary">Fechar</button>
+  </div>
+</dialog>
+
+<dialog id="dlgEtiqueta" style="max-height:92dvh;overflow:auto">
+  <h2 style="margin:0 0 4px;font-size:1.1rem">Etiqueta de pesagem</h2>
+  <p class="meta">Código interno e peso em gramas. Confira o nome do produto antes de bipar.</p>
+  <label for="etCodigo">Código interno</label>
+  <input type="text" id="etCodigo" inputmode="numeric" autocomplete="off">
+  <label for="etPeso">Peso (gramas)</label>
+  <input type="text" id="etPeso" inputmode="numeric" autocomplete="off">
+  <div class="erro" id="etErro"></div>
+  <div id="etResultado" style="text-align:center;margin-top:10px"></div>
+  <div class="acts" style="justify-content:flex-end">
+    <button id="etFechar">Fechar</button>
+    <button id="etGerar" class="primary">Gerar etiqueta</button>
   </div>
 </dialog>
 
@@ -574,7 +593,9 @@ function estadoDeSalvo(salvo) {
     grupos: [],
     foraCentral: { versao: 0, atualizadoEm: null, itens: [] },
     prateleiraLocais: {},
-    categoriasOcultas: []
+    categoriasOcultas: [],
+    fiscais: { versao: 0, atualizadoEm: null, modulo: null, registro: [] },
+    chaveFiscal: null
   };
   if (!salvo || typeof salvo !== 'object') return estado;
   if (salvo.central && Array.isArray(salvo.central.itens)) estado.central = salvo.central;
@@ -589,6 +610,8 @@ function estadoDeSalvo(salvo) {
     ? salvo.prateleiraLocais : {};
   estado.categoriasOcultas = Array.isArray(salvo.categoriasOcultas)
     ? salvo.categoriasOcultas.filter(c => typeof c === 'string') : [];
+  if (salvo.fiscais && Array.isArray(salvo.fiscais.registro)) estado.fiscais = salvo.fiscais;
+  if (salvo.chaveFiscal && salvo.chaveFiscal.nome) estado.chaveFiscal = salvo.chaveFiscal;
   return estado;
 }
 // [nucleo-fim]
@@ -665,7 +688,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const fmt = iso => iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const CHAVE_ESTADO = 'bipou-v1-estado';
-const VERSAO_APP = 8;
+const VERSAO_APP = 9;
 
 let estado = estadoDeSalvo(null);
 let view = 'ativo'; // ativo | revisar | prateleira | conflitos | grupos | lixo
@@ -676,6 +699,8 @@ let grupoAbertoId = null;
 let mergeAtual = null;
 let estadoRede = navigator.onLine ? 'online' : 'offline';
 let ultimaAtualizacao = null;
+let fiscalAtivo = null;
+let moduloEtiqueta = null;
 
 function carregarEstado() {
   try {
@@ -725,7 +750,8 @@ function atualizarRodape() {
     (pendentes ? ' · ' + pendentes + ' à revisar' : '') +
     (foraAtual().size ? ' · ' + foraAtual().size + ' fora da prateleira' : '') +
     (estado.conflitos.length ? ' · ' + estado.conflitos.length + ' conflito(s) na fila' : '') +
-    (estado.grupos.length ? ' · ' + estado.grupos.length + ' grupo(s) neste aparelho' : '');
+    (estado.grupos.length ? ' · ' + estado.grupos.length + ' grupo(s) neste aparelho' : '') +
+    (fiscalAtivo ? ' · fiscal: ' + fiscalAtivo : '');
 }
 
 const ROTULO_CAMPO = { nome: 'Nome', nomeSistema: 'Nome no sistema/etiqueta', variante: 'Variante',
@@ -1379,6 +1405,67 @@ $('mergeSalvar').onclick = () => {
   setStatus('Merge salvo neste aparelho e marcado À revisar. Exporte para curadoria quando quiser.');
 };
 
+// ---------- Certificado de fiscal / calculadora de etiqueta ----------
+const b64d = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function chaveDerivada(nome, local, remota, salt) {
+  const material = await crypto.subtle.importKey('raw',
+    new TextEncoder().encode(nome + '|' + local + '|' + remota), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+    material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+async function tentarDesbloquearEtiqueta() {
+  fiscalAtivo = null; moduloEtiqueta = null;
+  $('etiquetaBtn').hidden = true;
+  const chave = estado.chaveFiscal, pacote = estado.fiscais;
+  if (!chave || !pacote || !pacote.modulo) { atualizarRodape(); return false; }
+  const entrada = (pacote.registro || []).find(r => r.nome === chave.nome);
+  if (!entrada) { atualizarRodape(); return false; }
+  try {
+    const derivada = await chaveDerivada(chave.nome, chave.local, entrada.remota, b64d(entrada.salt));
+    const chaveModuloBytes = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64d(entrada.iv) }, derivada, b64d(entrada.chaveEmbrulhada));
+    const chaveModulo = await crypto.subtle.importKey('raw', chaveModuloBytes,
+      { name: 'AES-GCM' }, false, ['decrypt']);
+    const fonte = new TextDecoder().decode(await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64d(pacote.modulo.iv) }, chaveModulo, b64d(pacote.modulo.dados)));
+    moduloEtiqueta = new Function(fonte + '; return gerarEtiqueta;')();
+    fiscalAtivo = chave.nome;
+    $('etiquetaBtn').hidden = false;
+    atualizarRodape();
+    return true;
+  } catch (e) { atualizarRodape(); return false; }
+}
+$('importarChaveBtn').onclick = () => $('arquivoChave').click();
+$('arquivoChave').addEventListener('change', async e => {
+  const arquivo = e.target.files[0]; if (!arquivo) return;
+  try {
+    const dados = JSON.parse(await arquivo.text());
+    if (!dados.nome || !dados.local) throw new Error('arquivo sem nome/senha local');
+    estado.chaveFiscal = { nome: String(dados.nome), local: String(dados.local) };
+    salvarEstado();
+    const ok = await tentarDesbloquearEtiqueta();
+    setStatus(ok ? 'Certificado de fiscal ativo para ' + fiscalAtivo + '. Botão Etiqueta liberado.'
+      : 'Chave guardada, mas o certificado ainda não validou. Confira se a instalação/registro já foi publicada e toque em Atualizar lista.');
+    if (ok) $('dlgAjuda').close();
+  } catch (err) { setStatus('Não consegui importar a chave: ' + err.message); }
+  e.target.value = '';
+});
+$('etiquetaBtn').onclick = () => { $('etErro').textContent = ''; $('etResultado').innerHTML = ''; $('etGerar').textContent = 'Gerar etiqueta'; $('dlgEtiqueta').showModal(); $('etCodigo').focus(); };
+$('etFechar').onclick = () => $('dlgEtiqueta').close();
+$('etGerar').onclick = () => {
+  try {
+    if (!moduloEtiqueta) throw new Error('calculadora bloqueada');
+    const digitos = moduloEtiqueta($('etCodigo').value, $('etPeso').value);
+    $('etErro').textContent = '';
+    $('etResultado').innerHTML =
+      '<svg id="etSvg" role="img" aria-label="Código da etiqueta" style="width:100%;height:150px;background:#fff"></svg>' +
+      '<div style="font-weight:800;letter-spacing:.06em;font-size:1.05rem;word-break:break-all">' + esc(digitos) + '</div>';
+    $('etSvg').outerHTML = svgCodigoHtml(modulosCode128(digitos), '', true).replace('<svg','<svg id="etSvg" style="width:100%;height:150px;background:#fff"');
+    $('etGerar').textContent = 'Gerar outra';
+    $('etCodigo').value = ''; $('etPeso').value = ''; $('etCodigo').focus();
+  } catch (err) { $('etErro').textContent = err.message; }
+};
+
 // ---------- Lista central: cache primeiro, atualização em segundo plano ----------
 async function atualizarCentral(manual) {
   if (!navigator.onLine) {
@@ -1389,10 +1476,19 @@ async function atualizarCentral(manual) {
     return;
   }
   try {
-    const [resposta, respostaFora] = await Promise.all([
+    const [resposta, respostaFora, respostaFiscais] = await Promise.all([
       fetch('produtos.json', { cache: 'no-store' }),
-      fetch('inativos.json', { cache: 'no-store' })
+      fetch('inativos.json', { cache: 'no-store' }),
+      fetch('fiscais.json', { cache: 'no-store' }).catch(() => null)
     ]);
+    if (respostaFiscais && respostaFiscais.ok) {
+      const pacoteFiscais = await respostaFiscais.json().catch(() => null);
+      if (pacoteFiscais && Array.isArray(pacoteFiscais.registro)) {
+        estado.fiscais = pacoteFiscais;
+        salvarEstado();
+        tentarDesbloquearEtiqueta();
+      }
+    }
     if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
     if (!respostaFora.ok) throw new Error('lista fora da prateleira HTTP ' + respostaFora.status);
     const dados = await resposta.json();
@@ -1509,6 +1605,7 @@ if ('serviceWorker' in navigator) {
 // ---------- Início: cache local primeiro, rede depois ----------
 carregarEstado();
 render();
+tentarDesbloquearEtiqueta();
 if (!estado.central.itens.length && !estado.locais.length)
   setStatus('Primeira abertura: buscando a lista central. Depois disso, o Bipou abre offline com a última lista guardada.');
 atualizarCentral(false);
