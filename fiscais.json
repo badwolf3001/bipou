@@ -1,9 +1,9 @@
 {
-  "versao": 1,
-  "atualizadoEm": "2026-12-21T15:11:58.027Z",
+  "versao": 3,
+  "atualizadoEm": "2026-12-21T15:37:51.368Z",
   "modulo": {
-    "iv": "e1JeWZkSYRkYkldO",
-    "dados": "sO/Xx9foteLHeXvT5tILa+2WQOUNB4CEVunzVZqTBx63kdRr/1Sz86LO3O+wc0pn6yInaR8qDWLkWDTop0rytQhbOq7FcwLxr9F+0GFc9BzBgK3KuZEt4W/c68Noq0vdkno2fWVy1k/DmoU33Vywsx9cNRt2w9u0BOw5CRhmfYqBEqTtPBZ4uLLn5advyhWDpVuDyKyQbzNqv3VCwV2skkBISPGelGdX6xC0xOzOcoGRyURdgcy0ssXc2y7wc1aarTV3joAGgY3oGrRmqqoFXbMNH98EZHzj4a5E2X05wHrCp/vAh+nZMDeCFo9zGLR3wxx8uxWuXHn5lKAShSrUMQ38CB0qAuUJQmrynRKROK5tcBFYn3Q5s8amFJ5GVFsNzZU98wiBtogh6GIAkBC35NNVCVUnNwNjevFkXZWjZzGkrhmrMFsMr/MaOFJi+1zVYlF4xLPrGjQDqAuPN2jTACcntbfP8TuBIHShHPygqq06/xIg4pbvULVASLvj7p+0Zb9iJOVMcDx0yvEry3Ua0/hIrSaeKKAROXfovJyTaz/ddghf/bQdB/IwWoNfUvYAhnU0aVlIMOZYIbm6xQT4VYo8qQdtIDSv4gGqJu4kxKdg6CRB9JFu/fQ0fU7Uh3UdSybolUTb+j6AiqAdY/uPeyoz2KQ94/3jtXwYgBOkkTN02AKZ3gSikmncGh86QoZqmomSkTVzb3t3HDJiBrOSVjUTtd+nA6K2HwNN8G23Krg4j+ZvZfHupnIRFxpkdNxK1pZFRkaIPgA6O0yPaaAMkTczR47euSKGLD7BLJAHJEoQV8ZvUsvKhFiM+qWwqDvB9OF/3lMFQYoBg/tI0Y3W18EaHb3+sLhT8lJ4Hs6DxPlOddDa+OdhJYJJ3vtbhtkTE7L2gY83Wyy1T+SAlfyR4A=="
+    "iv": "Mnjyt5J6JvLnwqnD",
+    "dados": "kDvSOUMy1A2GqjUwRlUQ7y31u4okVUSZQPocgPWGtniRlWG7+IUtC4TFNidNhG7/ShKyPNqWjLFPgniEtr56UvQw/W9xd0DRrJCZVFOms1cCGGcwedmilsrlxgJ+vsi6ys9QLoePD3izuDU0xl3dUUFT3/+tC/KeOcDuXf6vQBPbbofHrSff4+DkfEI5ootVN8xWypnfNRpavaLb931e4MQvG1UMRCtSsqsvXcG+VtypLNQMpvW3bQntgDwmOcBiHetijRnH1I21RiOcJ08vgHUkdjSmal6QRe3+BILY4ZRs1wMdaBGK5n7WxhkdQLWmezJv9KyL/26kU7P56UUTYetj9HXoKDmxcJdWw/oFvFTNVUsacKtr2U+uV1PFZDCqKI9oeSXyC6cWyMzkt9ONHDJPPa2eUXhl/+em+CoNJBUvE7Bc7BSS+GAKMLS37FFu3Xeexp+sq8q2/mRmWqaICZsOV3+NxhjxpseiR5rH2Glz0yyy36VDA1RjstrpoYGZz3UCYwzlnGl4fqtpl/NuoX8I8y70HdHF24TSjXK6gOZfdH98P21yWTjPo7JpYYw9nkzxME3N1hFpT/OCztRKq09lEpiRgiLlaCQNbSQ/yaGvUwFfvTxnLs7AppToNSR9UtQPvtcDSjIz7up07oETKltTfVz8Yy7zPry/+paX98/6nm+KOmvFdMPuL916f/ks+jyLtORDIhyhEuKfy5eaghSQ2BbYtQdheaD3tEu/bjvzs6smfxos8Qvbw+1Sb1rwH2hgliZqbXNeIviWagqrm4bhAsD4cUfTN94Td2tCXHJm/WP+NTJxBtLxfdc/5cK7mxAUxkrT22I8CtTHLWSCRskk0XmccxgdCjwcoC8OX/dNh7x9cZZbomyxj7DJhmaDE3u/vRvac+W1Bm6tWaU1Ow=="
   },
   "registro": [
     {
@@ -12,6 +12,20 @@
       "salt": "UP8ye0Xiga7o/fKQYfChYw==",
       "iv": "14NaO0FZ5xoHAuoq",
       "chaveEmbrulhada": "+KoRY87oZ2Jxr1yqj5ozgipVAt6OoEYtAsrDfTC0ltLIom2d83xk374oOSRcRK/s"
+    },
+    {
+      "nome": "Adriana",
+      "remota": "395e06933ffb1c8fb9efb34b3eadb2ee2f7927b3b6c43b01f54012f8a1eaa2c1",
+      "salt": "6dYJZZApLQT+dcb0Xn594Q==",
+      "iv": "7kHV+EcuXucwIRuo",
+      "chaveEmbrulhada": "Iw8mCnc9y3CMczOa5KQhKxtGNKLRBJIWnpxybAwvG24xGnyCObc5C3ZU6BKKTqgS"
+    },
+    {
+      "nome": "Gabriel",
+      "remota": "3a031aeca88f5ff0a15dc09021e224ae74eca0e350eab398c98e22db2f886ded",
+      "salt": "rKwF21/lsGvMYjR4naPwtw==",
+      "iv": "F0bbVBZ70Oh9yQ2j",
+      "chaveEmbrulhada": "4JrzFKunLr8DPWIV2043LAonM1+S9q+MWU3zddDsWugd56xOJVUTugoMMSxeKIP/"
     }
   ]
 }
