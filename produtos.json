@@ -1,6 +1,6 @@
 {
-  "versao": 6,
-  "atualizadoEm": "2026-12-21T10:59:17-03:00",
+  "versao": 7,
+  "atualizadoEm": "2026-12-22T15:44:23-03:00",
   "categorias": [
     "Açougue",
     "Bebidas",
@@ -3045,6 +3045,32 @@
       "status": "ativo",
       "criado": "2026-12-21T04:39:49.078Z",
       "alterado": "2026-12-21T04:39:49.078Z"
+    },
+    {
+      "id": "central-ean-7891109714461",
+      "nome": "Chinelo Havaianas Bco",
+      "nomeSistema": "",
+      "variante": "33/34",
+      "categoria": "Calçados",
+      "tipo": "ean",
+      "codigo": "7891109714461",
+      "apelidos": "",
+      "obs": "Contribuição de fiscal recebida em 22/12/2026.",
+      "revisar": true,
+      "status": "ativo"
+    },
+    {
+      "id": "central-ean-7891109714492",
+      "nome": "Chinelo Havaianas Bco",
+      "nomeSistema": "Havaianas Bco 39/40",
+      "variante": "39/40",
+      "categoria": "Calçados",
+      "tipo": "ean",
+      "codigo": "7891109714492",
+      "apelidos": "",
+      "obs": "Contribuição de fiscal recebida em 22/12/2026.",
+      "revisar": true,
+      "status": "ativo"
     }
   ]
 }
