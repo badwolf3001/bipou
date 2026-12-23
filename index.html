@@ -68,6 +68,17 @@ textarea{min-height:70px;resize:vertical}
 .campoMerge label{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:8px 0}
 .campoMerge input{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
 /* Tela do código: sempre branca, para o scanner */
+#telaPesca{position:fixed;inset:0;background:#0f172a;color:#e2e8f0;display:none;flex-direction:column;align-items:center;padding:18px;overflow:auto;z-index:10}
+#telaPesca.aberta{display:flex}
+#telaPesca .pescaWrap{width:min(100%,560px)}
+#telaPesca h2{font-size:1.3rem;margin:0 0 4px}
+#telaPesca .meta{color:#94a3b8}
+#telaPesca .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;margin:14px 0}
+#telaPesca .card h3{margin:0 0 8px;font-size:1.05rem}
+#telaPesca video{width:100%;border-radius:12px;background:#000;display:none}
+#telaPesca input{width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:14px;font-size:1.4rem;letter-spacing:.15em;text-align:center}
+#telaPesca .cand{display:block;width:100%;text-align:left;margin:8px 0;font-size:1.15rem;letter-spacing:.08em}
+#voltarPesca{height:48px;font-size:1.05rem;padding:8px 28px;width:min(100%,440px)}
 #telaCodigo{position:fixed;inset:0;background:#fff;color:#111;display:none;flex-direction:column;align-items:center;padding:18px;overflow:auto;z-index:10}
 #telaCodigo.aberta{display:flex}
 #telaCodigo h2{margin:6px 0 0;text-align:center;font-size:1.5rem}
@@ -202,7 +213,7 @@ textarea{min-height:70px;resize:vertical}
 <p>Em <strong>Grupos</strong> você monta uma tela com dois produtos para bipar um atrás do outro — por exemplo, as sacolas. A última escolha de cada espaço fica guardada.</p>
 
 <h2>Atualizar a lista</h2>
-<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v11 · Lista central v8</code>.</p>
+<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v12 · Lista central v8</code>.</p>
 
 <p class="aviso">Travou em alguma coisa? Anota o produto e o código e fala com o Roni — é ele quem cuida da lista central.</p>
   <p><button id="importarChaveBtn">Tenho um arquivo-chave de fiscal</button>
@@ -214,26 +225,28 @@ textarea{min-height:70px;resize:vertical}
 </dialog>
 
 
-<dialog id="dlgPesca" style="max-height:92dvh;overflow:auto">
-  <h2 style="margin:0 0 4px;font-size:1.1rem">🎣 Pescar código ilegível</h2>
-  <p class="meta">Primeiro a câmera teimosa; se não fechar, pesque os dígitos legíveis e complete com a matemática.</p>
-  <video id="pescaVideo" playsinline muted style="width:100%;border-radius:12px;background:#000;display:none"></video>
-  <p class="meta" id="pescaCameraStatus">Câmera desligada.</p>
-  <div class="acts" style="justify-content:flex-start">
-    <button id="pescaCameraBtn" class="primary">Abrir câmera</button>
-    <button id="pescaPararBtn" hidden>Parar câmera</button>
+<div id="telaPesca" role="dialog" aria-modal="true" aria-labelledby="pescaTitulo">
+  <div class="pescaWrap">
+    <h2 id="pescaTitulo">🎣 Pescar código ilegível</h2>
+    <p class="meta">Primeiro a câmera teimosa; se não fechar, pesque os dígitos legíveis e complete com a matemática.</p>
+    <div class="card">
+      <h3>1. Câmera teimosa</h3>
+      <video id="pescaVideo" playsinline muted></video>
+      <p class="meta" id="pescaCameraStatus">Câmera desligada.</p>
+      <button id="pescaCameraBtn" class="primary">Abrir câmera</button>
+      <button id="pescaPararBtn" hidden>Parar câmera</button>
+    </div>
+    <div class="card">
+      <h3>2. Dígitos pescados</h3>
+      <p class="meta">Digite os 13 dígitos do EAN, com <b>_</b> nos que não der para ler (no máximo 3 faltando).</p>
+      <input type="text" id="pescaPadrao" autocomplete="off" maxlength="13" placeholder="789__________">
+      <div class="erro" id="pescaErro"></div>
+      <button id="pescaBtn" class="primary">Pescar candidatos</button>
+      <div id="pescaCandidatos"></div>
+    </div>
+    <button id="voltarPesca">← Voltar à busca</button>
   </div>
-  <label for="pescaPadrao">Dígitos pescados (13 posições, _ nos ilegíveis)</label>
-  <input type="text" id="pescaPadrao" autocomplete="off" maxlength="13" placeholder="789__________" style="letter-spacing:.15em;text-align:center;font-size:1.25rem">
-  <div class="erro" id="pescaErro"></div>
-  <div class="acts" style="justify-content:flex-start">
-    <button id="pescaBtn" class="primary">Pescar candidatos</button>
-  </div>
-  <div id="pescaCandidatos"></div>
-  <div class="acts" style="justify-content:flex-end">
-    <button id="pescaFechar">Fechar</button>
-  </div>
-</dialog>
+</div>
 
 <dialog id="dlgEtiqueta" style="max-height:92dvh;overflow:auto">
   <h2 style="margin:0 0 4px;font-size:1.1rem">Etiqueta de pesagem</h2>
@@ -751,7 +764,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const fmt = iso => iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const CHAVE_ESTADO = 'bipou-v1-estado';
-const VERSAO_APP = 11;
+const VERSAO_APP = 12;
 
 let estado = estadoDeSalvo(null);
 let view = 'ativo'; // ativo | revisar | prateleira | conflitos | grupos | lixo
@@ -1397,7 +1410,7 @@ function candidatosPesca(padrao) {
 }
 function abrirCodigoPescado(codigo) {
   pararCameraPesca();
-  $('dlgPesca').close();
+  $('telaPesca').classList.remove('aberta');
   abrirCodigo({ nome: 'Código pescado', variante: 'Confira o produto antes de bipar', nomeSistema: '', tipo: 'ean', codigo, revisar: true });
 }
 let pescaStream = null, pescaDetectando = false;
@@ -1432,8 +1445,8 @@ function pararCameraPesca() {
   pescaStream = null; $('pescaVideo').style.display = 'none';
   $('pescaCameraBtn').hidden = false; $('pescaPararBtn').hidden = true;
 }
-$('pescarBtn').onclick = () => { $('pescaErro').textContent = ''; $('pescaCandidatos').innerHTML = ''; $('dlgPesca').showModal(); };
-$('pescaFechar').onclick = () => { pararCameraPesca(); $('dlgPesca').close(); };
+$('pescarBtn').onclick = () => { $('pescaErro').textContent = ''; $('pescaCandidatos').innerHTML = ''; $('telaPesca').classList.add('aberta'); };
+$('voltarPesca').onclick = () => { pararCameraPesca(); $('telaPesca').classList.remove('aberta'); $('busca').focus(); };
 $('pescaCameraBtn').onclick = abrirCameraPesca;
 $('pescaPararBtn').onclick = pararCameraPesca;
 $('pescaBtn').onclick = () => {
@@ -1446,7 +1459,7 @@ $('pescaBtn').onclick = () => {
   box.appendChild(p);
   r.lista.slice(0, 100).forEach(c => {
     const b = document.createElement('button'); b.textContent = c;
-    b.style.cssText = 'display:block;width:100%;text-align:left;margin:8px 0;font-size:1.15rem;letter-spacing:.08em';
+    b.className = 'cand';
     b.onclick = () => abrirCodigoPescado(c); box.appendChild(b);
   });
 };

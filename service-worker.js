@@ -3,7 +3,7 @@
 // Cache versionado: ao publicar uma versão nova do app, suba o número.
 // A troca de cache nunca apaga os dados do aparelho (localStorage fica fora daqui)
 // e nenhuma atualização força reload no meio do atendimento.
-const CACHE = 'bipou-v11';
+const CACHE = 'bipou-v12';
 const PRE_CACHE = [
   './',
   'index.html',
