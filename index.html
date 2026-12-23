@@ -213,7 +213,7 @@ textarea{min-height:70px;resize:vertical}
 <p>Em <strong>Grupos</strong> você monta uma tela com dois produtos para bipar um atrás do outro — por exemplo, as sacolas. A última escolha de cada espaço fica guardada.</p>
 
 <h2>Atualizar a lista</h2>
-<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v13 · Lista central v9</code>.</p>
+<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v14 · Lista central v9</code>.</p>
 
 <p class="aviso">Travou em alguma coisa? Anota o produto e o código e fala com o Roni — é ele quem cuida da lista central.</p>
   <p><button id="importarChaveBtn">Tenho um arquivo-chave de fiscal</button>
@@ -764,7 +764,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const fmt = iso => iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const CHAVE_ESTADO = 'bipou-v1-estado';
-const VERSAO_APP = 13;
+const VERSAO_APP = 14;
 
 let estado = estadoDeSalvo(null);
 let view = 'ativo'; // ativo | revisar | prateleira | conflitos | grupos | lixo
@@ -1427,6 +1427,18 @@ async function abrirEtiquetaPescada(codigo13) {
   await pedirWakeLock();
   $('voltar').focus();
 }
+function nomeConhecidoPesca(codigo, etiqueta) {
+  const todos = [...estado.central.itens, ...estado.locais];
+  let item = null;
+  if (etiqueta) {
+    const interno = codigo.slice(1, 7).replace(/^0+/, '') || '0';
+    item = todos.find(i => i.tipo === 'peso' && i.codigo === interno);
+  } else {
+    item = todos.find(i => i.tipo === 'ean' && i.codigo === codigo);
+  }
+  if (!item) return '';
+  return item.nome + (item.variante ? ' — ' + item.variante : '') + (item.nomeSistema ? ' · ' + item.nomeSistema : '');
+}
 function abrirCodigoPescado(codigo) {
   pararCameraPesca();
   $('telaPesca').classList.remove('aberta');
@@ -1478,7 +1490,7 @@ $('pescaBtn').onclick = () => {
   p.textContent = r.lista.length === 1 ? 'Um único candidato passa no dígito verificador:' : r.lista.length + ' candidatos passam no dígito verificador. Toque no que conferir com o produto:';
   box.appendChild(p);
   r.lista.slice(0, 100).forEach(c => {
-    const b = document.createElement('button'); b.textContent = c;
+    const b = document.createElement('button'); const conhecido = nomeConhecidoPesca(c, r.etiqueta); b.textContent = conhecido ? c + ' — ' + conhecido : c;
     b.className = 'cand';
     b.onclick = () => r.etiqueta ? abrirEtiquetaPescada(c) : abrirCodigoPescado(c); box.appendChild(b);
   });
