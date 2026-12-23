@@ -198,7 +198,7 @@ textarea{min-height:70px;resize:vertical}
 <p>Em <strong>Grupos</strong> você monta uma tela com dois produtos para bipar um atrás do outro — por exemplo, as sacolas. A última escolha de cada espaço fica guardada.</p>
 
 <h2>Atualizar a lista</h2>
-<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v9 · Lista central v6</code>.</p>
+<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v10 · Lista central v8</code>.</p>
 
 <p class="aviso">Travou em alguma coisa? Anota o produto e o código e fala com o Roni — é ele quem cuida da lista central.</p>
   <p><button id="importarChaveBtn">Tenho um arquivo-chave de fiscal</button>
@@ -363,12 +363,49 @@ function mesmoConteudo(a, b) {
     return norm(a[campo]) === norm(b[campo]);
   });
 }
-function camposDiferentes(a, b) {
+function camposDiferentes(central, local) {
   return CAMPOS_ITEM.filter(campo => {
-    if (campo === 'codigo') return codigoNormalizado(a) !== codigoNormalizado(b);
-    if (campo === 'tipo') return a.tipo !== b.tipo;
-    return norm(a[campo]) !== norm(b[campo]);
+    if (campo === 'codigo') return codigoNormalizado(central) !== codigoNormalizado(local);
+    if (campo === 'tipo') return central.tipo !== local.tipo;
+    if (campo === 'obs' && obsAbsorvida(central, local)) return false;
+    return norm(central[campo]) !== norm(local[campo]);
   });
+}
+// A curadoria pode acrescentar a procedência na observação central
+// ("Contribuição de fiscal recebida em ...") sem mudar o produto. Se o
+// cadastro local não tinha observação, ou se a central contém a dele,
+// nada do aparelho se perde ao sair por duplicidade — não é conflito.
+// Observação local que a central não contém continua sendo diferença real.
+function obsAbsorvida(central, local) {
+  const obsLocal = norm(local && local.obs).trim();
+  return !obsLocal || norm(central && central.obs).includes(obsLocal);
+}
+function ehDuplicadoCentral(central, local) {
+  return !!local.revisar === !!central.revisar &&
+    CAMPOS_ITEM.every(campo => {
+      if (campo === 'codigo') return codigoNormalizado(central) === codigoNormalizado(local);
+      if (campo === 'tipo') return central.tipo === local.tipo;
+      if (campo === 'obs') return obsAbsorvida(central, local);
+      return norm(central[campo]) === norm(local[campo]);
+    });
+}
+// Limpeza do que já está guardado no aparelho: tira só duplicados que a
+// central já absorveu (e o conflito falso deles), sem criar conflito novo.
+// Serve para quem atualizou a central antes desta correção.
+function limparDuplicadosJaGuardados(centralItens, locais, conflitos) {
+  const centralPorPk = new Map((centralItens || []).map(i => [pk(i), i]));
+  const restantes = [];
+  const removidos = new Set();
+  for (const local of locais || []) {
+    const central = local.status === 'ativo' ? centralPorPk.get(pk(local)) : null;
+    if (central && ehDuplicadoCentral(central, local)) { removidos.add(local.id); continue; }
+    restantes.push(local);
+  }
+  return {
+    locais: restantes,
+    conflitos: (conflitos || []).filter(c => !removidos.has(c.localId)),
+    duplicadosRemovidos: removidos.size
+  };
 }
 
 // Ao aceitar uma central nova: local idêntico ao central é duplicidade e sai;
@@ -382,7 +419,7 @@ function reconciliar(centralItens, locais, agora) {
     if (local.status !== 'ativo') { restantes.push(local); continue; }
     const central = centralPorPk.get(pk(local));
     if (!central) { restantes.push(local); continue; }
-    if (mesmoConteudo(central, local) && !!local.revisar === !!central.revisar) { duplicadosRemovidos++; continue; }
+    if (ehDuplicadoCentral(central, local)) { duplicadosRemovidos++; continue; }
     restantes.push(local);
     conflitos.push({
       pk: pk(local),
@@ -688,7 +725,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const fmt = iso => iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const CHAVE_ESTADO = 'bipou-v1-estado';
-const VERSAO_APP = 9;
+const VERSAO_APP = 10;
 
 let estado = estadoDeSalvo(null);
 let view = 'ativo'; // ativo | revisar | prateleira | conflitos | grupos | lixo
@@ -1604,7 +1641,17 @@ if ('serviceWorker' in navigator) {
 
 // ---------- Início: cache local primeiro, rede depois ----------
 carregarEstado();
+const limpezaInicial = limparDuplicadosJaGuardados(
+  estado.central.itens, estado.locais, estado.conflitos);
+if (limpezaInicial.duplicadosRemovidos) {
+  estado.locais = limpezaInicial.locais;
+  estado.conflitos = limpezaInicial.conflitos;
+  salvarEstado();
+}
 render();
+if (limpezaInicial.duplicadosRemovidos)
+  setStatus(limpezaInicial.duplicadosRemovidos +
+    ' cadastro(s) local(is) já estavam na lista central e saíram por duplicidade.');
 tentarDesbloquearEtiqueta();
 if (!estado.central.itens.length && !estado.locais.length)
   setStatus('Primeira abertura: buscando a lista central. Depois disso, o Bipou abre offline com a última lista guardada.');
