@@ -114,6 +114,7 @@ textarea{min-height:70px;resize:vertical}
   <button id="abrirGrupos">Grupos</button>
   <button id="atualizar">Atualizar lista</button>
   <button id="exportar">Exportar alterações</button>
+  <button id="pescarBtn">Pescar código</button>
   <button id="etiquetaBtn" hidden>Etiqueta</button>
   <button id="ajudaBtn">Ajuda</button>
   <button id="instalar" hidden>Instalar app</button>
@@ -194,11 +195,14 @@ textarea{min-height:70px;resize:vertical}
 <p>Com cliente esperando, cadastre o mínimo para não perder o código: ele nasce marcado <strong>À revisar</strong> e você confere com calma depois. Melhor ver depois com calma do que fazer o cliente esperar.</p>
 <p>Suas alterações ficam guardadas no seu aparelho. Para elas entrarem na lista de todo mundo, toque em <strong>Exportar alterações</strong> e mande o arquivo para o Roni, que faz a curadoria e publica a lista central nova.</p>
 
+<h2>Código ilegível</h2>
+<p>O scanner não leu porque o código está riscado ou amassado? Toque em <strong>Pescar código</strong>: a câmera tenta ler de novo, com mais paciência. Se nem ela fechar, digite os dígitos que dá para ler, com <strong>_</strong> nos que faltam (até 3), e o Bipou mostra os candidatos que passam no dígito verificador. Confira o produto antes de bipar: candidato não é certeza.</p>
+
 <h2>Grupos</h2>
 <p>Em <strong>Grupos</strong> você monta uma tela com dois produtos para bipar um atrás do outro — por exemplo, as sacolas. A última escolha de cada espaço fica guardada.</p>
 
 <h2>Atualizar a lista</h2>
-<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v10 · Lista central v8</code>.</p>
+<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v11 · Lista central v8</code>.</p>
 
 <p class="aviso">Travou em alguma coisa? Anota o produto e o código e fala com o Roni — é ele quem cuida da lista central.</p>
   <p><button id="importarChaveBtn">Tenho um arquivo-chave de fiscal</button>
@@ -206,6 +210,28 @@ textarea{min-height:70px;resize:vertical}
   <input type="file" id="arquivoChave" accept=".json,application/json" hidden>
   <div class="acts" style="justify-content:flex-end">
     <button id="ajudaFechar" class="primary">Fechar</button>
+  </div>
+</dialog>
+
+
+<dialog id="dlgPesca" style="max-height:92dvh;overflow:auto">
+  <h2 style="margin:0 0 4px;font-size:1.1rem">🎣 Pescar código ilegível</h2>
+  <p class="meta">Primeiro a câmera teimosa; se não fechar, pesque os dígitos legíveis e complete com a matemática.</p>
+  <video id="pescaVideo" playsinline muted style="width:100%;border-radius:12px;background:#000;display:none"></video>
+  <p class="meta" id="pescaCameraStatus">Câmera desligada.</p>
+  <div class="acts" style="justify-content:flex-start">
+    <button id="pescaCameraBtn" class="primary">Abrir câmera</button>
+    <button id="pescaPararBtn" hidden>Parar câmera</button>
+  </div>
+  <label for="pescaPadrao">Dígitos pescados (13 posições, _ nos ilegíveis)</label>
+  <input type="text" id="pescaPadrao" autocomplete="off" maxlength="13" placeholder="789__________" style="letter-spacing:.15em;text-align:center;font-size:1.25rem">
+  <div class="erro" id="pescaErro"></div>
+  <div class="acts" style="justify-content:flex-start">
+    <button id="pescaBtn" class="primary">Pescar candidatos</button>
+  </div>
+  <div id="pescaCandidatos"></div>
+  <div class="acts" style="justify-content:flex-end">
+    <button id="pescaFechar">Fechar</button>
   </div>
 </dialog>
 
@@ -725,7 +751,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const fmt = iso => iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const CHAVE_ESTADO = 'bipou-v1-estado';
-const VERSAO_APP = 10;
+const VERSAO_APP = 11;
 
 let estado = estadoDeSalvo(null);
 let view = 'ativo'; // ativo | revisar | prateleira | conflitos | grupos | lixo
@@ -1352,6 +1378,79 @@ function abrirCategorias() {
     ' style="width:22px;height:22px"> <span>' + esc(c) + '</span></label>').join('');
   $('dlgCategorias').showModal();
 }
+
+// ---------- Pescar código ilegível ----------
+function candidatosPesca(padrao) {
+  const p = String(padrao || '').replace(/[^0-9_?]/g, '');
+  if (p.length !== 13) return { erro: 'Use 13 posições, com _ nos dígitos que faltam.' };
+  const faltam = [...p].filter(c => c === '_' || c === '?').length;
+  if (faltam > 3) return { erro: 'Faltam ' + faltam + ' dígitos; com mais de 3 os candidatos explodem. Tente pescar mais um número.' };
+  let lista = [p];
+  for (let i = 0; i < p.length; i++) {
+    if (p[i] === '_' || p[i] === '?') {
+      const nova = [];
+      for (const item of lista) for (let d = 0; d < 10; d++) nova.push(item.slice(0, i) + d + item.slice(i + 1));
+      lista = nova;
+    }
+  }
+  return { lista: lista.filter(c => digitoVerificadorEAN(c.slice(0, -1)) === c.slice(-1)) };
+}
+function abrirCodigoPescado(codigo) {
+  pararCameraPesca();
+  $('dlgPesca').close();
+  abrirCodigo({ nome: 'Código pescado', variante: 'Confira o produto antes de bipar', nomeSistema: '', tipo: 'ean', codigo, revisar: true });
+}
+let pescaStream = null, pescaDetectando = false;
+async function abrirCameraPesca() {
+  if (!('BarcodeDetector' in window)) { $('pescaCameraStatus').textContent = 'Este navegador não tem leitor nativo de código de barras. Use o Chrome no Android.'; return; }
+  try {
+    pescaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    const video = $('pescaVideo'); video.srcObject = pescaStream; video.style.display = 'block'; await video.play();
+    $('pescaCameraBtn').hidden = true; $('pescaPararBtn').hidden = false;
+    $('pescaCameraStatus').textContent = 'Procurando código… aproxime, afaste e mude o ângulo.';
+    const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'code_128'] });
+    pescaDetectando = true;
+    const loop = async () => {
+      if (!pescaDetectando) return;
+      try {
+        const codes = await detector.detect(video);
+        if (codes.length) {
+          const valor = codes[0].rawValue;
+          $('pescaCameraStatus').textContent = 'Leu: ' + valor;
+          if (/^\d{13}$/.test(valor) && digitoVerificadorEAN(valor.slice(0, -1)) === valor.slice(-1)) { abrirCodigoPescado(valor); return; }
+          pararCameraPesca(); return;
+        }
+      } catch (e) { /* tenta de novo */ }
+      requestAnimationFrame(loop);
+    };
+    loop();
+  } catch (e) { $('pescaCameraStatus').textContent = 'Não consegui abrir a câmera: ' + e.message; }
+}
+function pararCameraPesca() {
+  pescaDetectando = false;
+  if (pescaStream) pescaStream.getTracks().forEach(t => t.stop());
+  pescaStream = null; $('pescaVideo').style.display = 'none';
+  $('pescaCameraBtn').hidden = false; $('pescaPararBtn').hidden = true;
+}
+$('pescarBtn').onclick = () => { $('pescaErro').textContent = ''; $('pescaCandidatos').innerHTML = ''; $('dlgPesca').showModal(); };
+$('pescaFechar').onclick = () => { pararCameraPesca(); $('dlgPesca').close(); };
+$('pescaCameraBtn').onclick = abrirCameraPesca;
+$('pescaPararBtn').onclick = pararCameraPesca;
+$('pescaBtn').onclick = () => {
+  const r = candidatosPesca($('pescaPadrao').value);
+  $('pescaErro').textContent = r.erro || '';
+  const box = $('pescaCandidatos'); box.innerHTML = '';
+  if (r.erro) return;
+  const p = document.createElement('p'); p.className = 'meta';
+  p.textContent = r.lista.length === 1 ? 'Um único candidato passa no dígito verificador:' : r.lista.length + ' candidatos passam no dígito verificador. Toque no que conferir com o produto:';
+  box.appendChild(p);
+  r.lista.slice(0, 100).forEach(c => {
+    const b = document.createElement('button'); b.textContent = c;
+    b.style.cssText = 'display:block;width:100%;text-align:left;margin:8px 0;font-size:1.15rem;letter-spacing:.08em';
+    b.onclick = () => abrirCodigoPescado(c); box.appendChild(b);
+  });
+};
+
 $('ajudaBtn').onclick = () => $('dlgAjuda').showModal();
 $('ajudaFechar').onclick = () => $('dlgAjuda').close();
 $('categoriasBtn').onclick = abrirCategorias;
