@@ -1,6 +1,6 @@
 {
-  "versao": 8,
-  "atualizadoEm": "2026-12-22T21:54:46-03:00",
+  "versao": 9,
+  "atualizadoEm": "2026-12-23T00:27:52-03:00",
   "categorias": [
     "Açougue",
     "Bebidas",
@@ -341,10 +341,8 @@
       "codigo": "75",
       "apelidos": "abacate",
       "obs": "Lista de hortifruti fotografada em 21/12/2026; conferir nome no sistema/etiqueta.",
-      "revisar": true,
-      "status": "ativo",
-      "criado": "2026-12-21T00:26:33-03:00",
-      "alterado": "2026-12-21T00:26:33-03:00"
+      "revisar": false,
+      "status": "ativo"
     },
     {
       "id": "central-peso-6195",
@@ -2074,17 +2072,15 @@
     {
       "id": "central-peso-3383",
       "nome": "Batata Monaliza Lavada",
-      "nomeSistema": "BATATA MONALIZA LAVADA KG",
+      "nomeSistema": "BATATA MONALI LAV KG",
       "variante": "Legumes e tubérculos",
       "categoria": "Hortifruti",
       "tipo": "peso",
       "codigo": "3383",
       "apelidos": "batata monaliza lavada",
       "obs": "Lista de hortifruti fotografada em 21/12/2026; conferir nome no sistema/etiqueta.",
-      "revisar": true,
-      "status": "ativo",
-      "criado": "2026-12-21T00:26:33-03:00",
-      "alterado": "2026-12-21T00:26:33-03:00"
+      "revisar": false,
+      "status": "ativo"
     },
     {
       "id": "central-peso-1440",
@@ -2621,25 +2617,21 @@
       "codigo": "5542",
       "apelidos": "bacon alegra",
       "obs": "Código garimpado por fiscal, recebido em texto em 21/12/2026; conferir nome no sistema/etiqueta.",
-      "revisar": true,
-      "status": "ativo",
-      "criado": "2026-12-21T04:33:57.445Z",
-      "alterado": "2026-12-21T04:33:57.445Z"
+      "revisar": false,
+      "status": "ativo"
     },
     {
       "id": "central-peso-5541",
       "nome": "Apresuntado Alegra",
-      "nomeSistema": "APRESUNTADO ALEGRA",
+      "nomeSistema": "APRES ALEGRA",
       "variante": "",
       "categoria": "Frios",
       "tipo": "peso",
       "codigo": "5541",
       "apelidos": "apresuntado alegra",
       "obs": "Código garimpado por fiscal, recebido em texto em 21/12/2026; conferir nome no sistema/etiqueta.",
-      "revisar": true,
-      "status": "ativo",
-      "criado": "2026-12-21T04:33:57.445Z",
-      "alterado": "2026-12-21T04:33:57.445Z"
+      "revisar": false,
+      "status": "ativo"
     },
     {
       "id": "central-peso-4093",
@@ -3083,6 +3075,32 @@
       "apelidos": "",
       "obs": "Contribuição de fiscal recebida em 22/12/2026.",
       "revisar": true,
+      "status": "ativo"
+    },
+    {
+      "id": "central-peso-5436",
+      "nome": "Cupim Congelado Friboi",
+      "nomeSistema": "CUPIM CONG FRIBOI kg",
+      "variante": "",
+      "categoria": "Açougue",
+      "tipo": "peso",
+      "codigo": "5436",
+      "apelidos": "",
+      "obs": "",
+      "revisar": false,
+      "status": "ativo"
+    },
+    {
+      "id": "central-peso-11835",
+      "nome": "Queijo Gorgonzola Cruzília Fracionado",
+      "nomeSistema": "Q GORG CRUZI FRAC kg",
+      "variante": "",
+      "categoria": "Frios",
+      "tipo": "peso",
+      "codigo": "11835",
+      "apelidos": "",
+      "obs": "",
+      "revisar": false,
       "status": "ativo"
     }
   ]
