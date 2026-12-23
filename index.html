@@ -207,13 +207,13 @@ textarea{min-height:70px;resize:vertical}
 <p>Suas alterações ficam guardadas no seu aparelho. Para elas entrarem na lista de todo mundo, toque em <strong>Exportar alterações</strong> e mande o arquivo para o Roni, que faz a curadoria e publica a lista central nova.</p>
 
 <h2>Código ilegível</h2>
-<p>O scanner não leu porque o código está riscado ou amassado? Toque em <strong>Pescar código</strong>: a câmera tenta ler de novo, com mais paciência. Se nem ela fechar, digite os dígitos que dá para ler, com <strong>_</strong> nos que faltam (até 3), e o Bipou mostra os candidatos que passam no dígito verificador. Confira o produto antes de bipar: candidato não é certeza.</p>
+<p>O scanner não leu porque o código está riscado ou amassado? Toque em <strong>Pescar código</strong>: a câmera tenta ler de novo, com mais paciência. Se nem ela fechar, digite os dígitos que dá para ler, com <strong>_</strong> nos que faltam (até 3) — 13 para EAN comum ou os 20 da etiqueta de pesagem — e o Bipou mostra os candidatos que passam no dígito verificador. Confira o produto antes de bipar: candidato não é certeza.</p>
 
 <h2>Grupos</h2>
 <p>Em <strong>Grupos</strong> você monta uma tela com dois produtos para bipar um atrás do outro — por exemplo, as sacolas. A última escolha de cada espaço fica guardada.</p>
 
 <h2>Atualizar a lista</h2>
-<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v12 · Lista central v8</code>.</p>
+<p>Com internet, o Bipou tenta atualizar sozinho ao abrir. O botão <strong>Atualizar lista</strong> força a conferência. O rodapé mostra a versão do app e da lista central, por exemplo: <code>Bipou v13 · Lista central v9</code>.</p>
 
 <p class="aviso">Travou em alguma coisa? Anota o produto e o código e fala com o Roni — é ele quem cuida da lista central.</p>
   <p><button id="importarChaveBtn">Tenho um arquivo-chave de fiscal</button>
@@ -238,8 +238,8 @@ textarea{min-height:70px;resize:vertical}
     </div>
     <div class="card">
       <h3>2. Dígitos pescados</h3>
-      <p class="meta">Digite os 13 dígitos do EAN, com <b>_</b> nos que não der para ler (no máximo 3 faltando).</p>
-      <input type="text" id="pescaPadrao" autocomplete="off" maxlength="13" placeholder="789__________">
+      <p class="meta">Digite os dígitos que dá para ler, com <b>_</b> nos que faltam (no máximo 3): <b>13</b> para EAN comum ou os <b>20</b> da etiqueta de pesagem (2…). Na etiqueta, só os 13 primeiros importam; validade vai zerada.</p>
+      <input type="text" id="pescaPadrao" autocomplete="off" maxlength="20" placeholder="789__________ ou 2___________________">
       <div class="erro" id="pescaErro"></div>
       <button id="pescaBtn" class="primary">Pescar candidatos</button>
       <div id="pescaCandidatos"></div>
@@ -764,7 +764,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const fmt = iso => iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const CHAVE_ESTADO = 'bipou-v1-estado';
-const VERSAO_APP = 12;
+const VERSAO_APP = 13;
 
 let estado = estadoDeSalvo(null);
 let view = 'ativo'; // ativo | revisar | prateleira | conflitos | grupos | lixo
@@ -1394,8 +1394,10 @@ function abrirCategorias() {
 
 // ---------- Pescar código ilegível ----------
 function candidatosPesca(padrao) {
-  const p = String(padrao || '').replace(/[^0-9_?]/g, '');
-  if (p.length !== 13) return { erro: 'Use 13 posições, com _ nos dígitos que faltam.' };
+  let p = String(padrao || '').replace(/[^0-9_?]/g, '');
+  const etiqueta = p.length === 20;
+  if (etiqueta) p = p.slice(0, 13);
+  if (p.length !== 13) return { erro: 'Use 13 posições (EAN) ou 20 (etiqueta de pesagem), com _ nos dígitos que faltam.' };
   const faltam = [...p].filter(c => c === '_' || c === '?').length;
   if (faltam > 3) return { erro: 'Faltam ' + faltam + ' dígitos; com mais de 3 os candidatos explodem. Tente pescar mais um número.' };
   let lista = [p];
@@ -1406,7 +1408,24 @@ function candidatosPesca(padrao) {
       lista = nova;
     }
   }
-  return { lista: lista.filter(c => digitoVerificadorEAN(c.slice(0, -1)) === c.slice(-1)) };
+  return { etiqueta, lista: lista.filter(c => digitoVerificadorEAN(c.slice(0, -1)) === c.slice(-1)) };
+}
+async function abrirEtiquetaPescada(codigo13) {
+  pararCameraPesca();
+  $('telaPesca').classList.remove('aberta');
+  const completo = codigo13 + '0000000';
+  $('codigoNome').textContent = 'Etiqueta pescada';
+  $('codigoVariante').textContent = 'Confira o produto e o peso antes de bipar';
+  $('avisoRevisar').style.display = 'block';
+  $('avisoRevisar').textContent = 'CÓDIGO PESCADO — confira produto e peso';
+  $('nomeSistema').style.display = 'none';
+  $('instrucao').textContent = 'Escaneie o código abaixo';
+  $('digitos').textContent = completo;
+  desenharCodigo(modulosCode128(completo));
+  $('conferencia').textContent = 'Code 128 da etiqueta · validade zerada';
+  $('telaCodigo').classList.add('aberta');
+  await pedirWakeLock();
+  $('voltar').focus();
 }
 function abrirCodigoPescado(codigo) {
   pararCameraPesca();
@@ -1431,6 +1450,7 @@ async function abrirCameraPesca() {
           const valor = codes[0].rawValue;
           $('pescaCameraStatus').textContent = 'Leu: ' + valor;
           if (/^\d{13}$/.test(valor) && digitoVerificadorEAN(valor.slice(0, -1)) === valor.slice(-1)) { abrirCodigoPescado(valor); return; }
+          if (/^2\d{19}$/.test(valor) && digitoVerificadorEAN(valor.slice(0, 12)) === valor[12]) { abrirEtiquetaPescada(valor.slice(0, 13)); return; }
           pararCameraPesca(); return;
         }
       } catch (e) { /* tenta de novo */ }
@@ -1460,7 +1480,7 @@ $('pescaBtn').onclick = () => {
   r.lista.slice(0, 100).forEach(c => {
     const b = document.createElement('button'); b.textContent = c;
     b.className = 'cand';
-    b.onclick = () => abrirCodigoPescado(c); box.appendChild(b);
+    b.onclick = () => r.etiqueta ? abrirEtiquetaPescada(c) : abrirCodigoPescado(c); box.appendChild(b);
   });
 };
 
