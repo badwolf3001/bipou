@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pesca-código — teste</title>
+<style>
+  :root{color-scheme:dark}
+  body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:16px;max-width:560px;margin-inline:auto}
+  h1{font-size:1.3rem;margin:0 0 4px}
+  .meta{color:#94a3b8;font-size:.9rem}
+  button{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:12px 16px;font-size:1rem;cursor:pointer}
+  button.primary{background:#0ea5e9;color:#082f49;font-weight:700;border-color:#0ea5e9}
+  input{width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:14px;font-size:1.4rem;letter-spacing:.15em;text-align:center}
+  video{width:100%;border-radius:12px;background:#000;display:none}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;margin:14px 0}
+  .cand{display:block;width:100%;text-align:left;margin:8px 0;font-size:1.15rem;letter-spacing:.08em}
+  #resultado{text-align:center}
+  #resultado svg{background:#fff;border-radius:8px;max-width:100%}
+  .digitos{font-size:1.6rem;letter-spacing:.2em;font-weight:700}
+  .erro{color:#fca5a5;min-height:1.2em}
+</style>
+</head>
+<body>
+<h1>🎣 Pesca-código</h1>
+<p class="meta">Teste: tentar ler código de barras ilegível. Primeiro a câmera teimosa; se não fechar, pesque os dígitos legíveis e complete com a matemática.</p>
+
+<div class="card">
+  <h2 style="margin-top:0;font-size:1.05rem">1. Câmera teimosa</h2>
+  <video id="video" playsinline muted></video>
+  <p class="meta" id="cameraStatus">Câmera desligada.</p>
+  <button id="btnCamera" class="primary">Abrir câmera</button>
+  <button id="btnParar" hidden>Parar</button>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;font-size:1.05rem">2. Dígitos pescados</h2>
+  <p class="meta">Digite os 13 dígitos do EAN, com <b>_</b> nos que não der para ler (no máximo 3 faltando). Ex.: <code>78911097144__</code></p>
+  <input id="padrao" inputmode="text" autocomplete="off" placeholder="789__________" maxlength="13">
+  <p class="erro" id="erro"></p>
+  <button id="btnPescar" class="primary">Pescar candidatos</button>
+  <div id="candidatos"></div>
+</div>
+
+<div class="card" id="resultado" hidden>
+  <h2 style="margin-top:0;font-size:1.05rem">Código para bipar</h2>
+  <div id="barcode"></div>
+  <div class="digitos" id="digitos"></div>
+  <p class="meta">Confira o produto antes de bipar: candidato não é certeza.</p>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let stream=null,detectando=false;
+
+function dvEan(d){let s=0;d.split('').reverse().forEach((x,i)=>s+=Number(x)*(i%2===0?3:1));return String((10-s%10)%10);}
+function candidatos(padrao){
+  const p=String(padrao||'').replace(/[^0-9_?]/g,'');
+  if(p.length!==13)return{erro:'Use 13 posições, com _ nos dígitos que faltam.'};
+  const faltam=[...p].filter(c=>c==='_'||c==='?').length;
+  if(faltam>3)return{erro:'Faltam '+faltam+' dígitos; com mais de 3 os candidatos explodem. Tente pescar mais um número.'};
+  let lista=[p];
+  for(let i=0;i<p.length;i++){
+    if(p[i]==='_'||p[i]==='?'){
+      const nova=[];
+      for(const item of lista)for(let d=0;d<10;d++)nova.push(item.slice(0,i)+d+item.slice(i+1));
+      lista=nova;
+    }
+  }
+  return{lista:lista.filter(c=>dvEan(c.slice(0,-1))===c.slice(-1))};
+}
+const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const G=['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+const R=['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
+const PARIDADE=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+function svgEan13(codigo){
+  const d=codigo.split('').map(Number);
+  let bits='101';
+  const par=PARIDADE[d[0]];
+  for(let i=1;i<=6;i++)bits+=par[i-1]==='L'?L[d[i]]:G[d[i]];
+  bits+='01010';
+  for(let i=7;i<=12;i++)bits+=R[d[i]];
+  bits+='101';
+  const w=bits.length*3,h=110;
+  let rects='';
+  bits.split('').forEach((b,i)=>{if(b==='1')rects+='<rect x="'+(i*3)+'" y="0" width="3" height="'+h+'"/>';});
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" role="img" aria-label="Código '+codigo+'"><rect width="'+w+'" height="'+h+'" fill="#fff"/><g fill="#000">'+rects+'</g></svg>';
+}
+function mostrar(codigo){
+  $('resultado').hidden=false;
+  $('barcode').innerHTML=svgEan13(codigo);
+  $('digitos').textContent=codigo;
+  $('resultado').scrollIntoView({behavior:'smooth'});
+}
+$('btnPescar').addEventListener('click',()=>{
+  const r=candidatos($('padrao').value);
+  $('erro').textContent=r.erro||'';
+  const box=$('candidatos');box.innerHTML='';
+  if(r.erro)return;
+  const p=document.createElement('p');p.className='meta';
+  p.textContent=r.lista.length===1?'Um único candidato passa no dígito verificador:':r.lista.length+' candidatos passam no dígito verificador. Toque no que conferir com o produto:';
+  box.appendChild(p);
+  r.lista.slice(0,100).forEach(c=>{
+    const b=document.createElement('button');b.className='cand';b.textContent=c;
+    b.addEventListener('click',()=>mostrar(c));box.appendChild(b);
+  });
+});
+async function abrirCamera(){
+  if(!('BarcodeDetector' in window)){$('cameraStatus').textContent='Este navegador não tem leitor nativo de código de barras. Use o Chrome no Android.';return;}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    const video=$('video');video.srcObject=stream;video.style.display='block';await video.play();
+    $('btnCamera').hidden=true;$('btnParar').hidden=false;
+    $('cameraStatus').textContent='Procurando código… aproxime, afaste e mude o ângulo.';
+    const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','code_128']});
+    detectando=true;
+    const loop=async()=>{
+      if(!detectando)return;
+      try{
+        const codes=await detector.detect(video);
+        if(codes.length){
+          const valor=codes[0].rawValue;
+          $('cameraStatus').textContent='Leu: '+valor;
+          if(/^\d{13}$/.test(valor)&&dvEan(valor.slice(0,-1))===valor.slice(-1))mostrar(valor);
+          pararCamera();return;
+        }
+      }catch(e){/* tenta de novo */}
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }catch(e){$('cameraStatus').textContent='Não consegui abrir a câmera: '+e.message;}
+}
+function pararCamera(){
+  detectando=false;
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;$('video').style.display='none';
+  $('btnCamera').hidden=false;$('btnParar').hidden=true;
+}
+$('btnCamera').addEventListener('click',abrirCamera);
+$('btnParar').addEventListener('click',pararCamera);
+</script>
+</body>
+</html>
